@@ -344,6 +344,44 @@ if(db){
   // setTimeout : ne pas appeler Supabase à l'intérieur même de ce rappel.
   db.auth.onAuthStateChange((_event,session)=>setTimeout(()=>setUser(session?.user||null),0));
 }else flash(window.supabase?'Configuration incomplète : collez votre clé publishable dans le fichier.':'La bibliothèque Supabase n’a pas pu être chargée.');
+</script><script>
+// Mot de passe oublié
+(()=>{
+  if(!db)return;
+  const linkType=location.hash;
+  const forgot=el('button','Mot de passe oublié ?');
+  forgot.type='button';
+  forgot.onclick=async()=>{
+    const email=$('inMail').value.trim();
+    if(!email||!$('inMail').checkValidity()){$('inMsg').textContent='Écrivez votre adresse e-mail ci-dessus, puis cliquez à nouveau.';return}
+    forgot.disabled=true;
+    const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+    $('inMsg').textContent=error?'Envoi impossible pour le moment. Réessayez plus tard.':'Si un compte existe pour cette adresse, un e-mail vient d’être envoyé.';
+    setTimeout(()=>{forgot.disabled=false},60000);
+  };
+  $('inForm').append(forgot);
+
+  let shown=false;
+  function askNewPassword(){
+    if(shown)return;
+    shown=true;
+    const form=el('form',null,'thread-card'),input=el('input'),note=el('p',null,'warn');
+    input.type='password';input.minLength=12;input.required=true;input.autocomplete='new-password';
+    const label=el('label','Nouveau mot de passe (12 caractères minimum)');label.append(input);
+    form.append(el('h2','Choisir un nouveau mot de passe'),label,el('button','Enregistrer','main'),note);
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      const {error}=await db.auth.updateUser({password:input.value});
+      if(error){note.textContent='Modification impossible. Essayez un mot de passe différent ou redemandez un lien.';return}
+      await db.auth.signOut({scope:'others'});
+      form.remove();shown=false;flash('Votre mot de passe a été modifié.');location.hash='sujets';
+    };
+    document.querySelector('main').before(form);
+  }
+  db.auth.onAuthStateChange(event=>{if(event==='PASSWORD_RECOVERY')setTimeout(askNewPassword,0)});
+  if(linkType.includes('type=recovery'))db.auth.getSession().then(({data})=>{if(data.session)askNewPassword()});
+  if(linkType.includes('error_code='))flash('Ce lien est expiré ou déjà utilisé. Demandez-en un nouveau.');
+})();
 </script>
 </body>
 </html>
