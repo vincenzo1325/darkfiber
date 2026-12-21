@@ -348,7 +348,6 @@ if(db){
 // Mot de passe oublié
 (()=>{
   if(!db)return;
-  const linkType=location.hash;
   const forgot=el('button','Mot de passe oublié ?');
   forgot.type='button';
   forgot.onclick=async()=>{
@@ -378,9 +377,8 @@ if(db){
     };
     document.querySelector('main').before(form);
   }
-  db.auth.onAuthStateChange(event=>{if(event==='PASSWORD_RECOVERY')setTimeout(askNewPassword,0)});
-  if(linkType.includes('type=recovery'))db.auth.getSession().then(({data})=>{if(data.session)askNewPassword()});
-  if(linkType.includes('error_code='))flash('Ce lien est expiré ou déjà utilisé. Demandez-en un nouveau.');
+  db.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'&&session)setTimeout(askNewPassword,0)});
+  if(location.hash.includes('error_code='))flash('Ce lien est expiré ou déjà utilisé. Demandez-en un nouveau.');
 })();
 </script>
 </body>
