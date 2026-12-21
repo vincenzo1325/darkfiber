@@ -114,7 +114,7 @@ mark{background:#cdeeff;color:var(--ink);border-radius:4px}
 <section id="inscription" hidden>
 <h2>Créer un compte</h2>
 <form id="upForm">
-<label for="upName">Pseudo (3 à 30 caractères, sans espace ni accent)</label><input id="upName" autocomplete="username" pattern="[A-Za-z0-9_\-]{3,30}" required>
+<label for="upName">Pseudo (3 à 30 caractères, sans espace ni accent)</label><input id="upName" autocomplete="username" pattern="[A-Za-z][A-Za-z0-9_\-]{2,29}" required>
 <label for="upMail">Adresse e-mail</label><input id="upMail" type="email" autocomplete="email" required>
 <label for="upPwd">Mot de passe (12 caractères minimum)</label><input id="upPwd" type="password" autocomplete="new-password" minlength="12" required>
 <p><button class="main">S’inscrire</button></p>
@@ -161,7 +161,7 @@ const ready=SUPABASE_KEY.startsWith('sb_publishable_')&&window.supabase;
 const db=ready?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 let user=null,posts=[],cat=-1,loadId=0;
 const isAdmin=()=>!!user&&(user.email||'').toLowerCase()===ADMIN;
-const pseudo=()=>user.user_metadata?.pseudo||'membre';
+const pseudo=()=>{const value=user.user_metadata?.pseudo?.trim();return value&&!detect(value).length?value:'membre'};
 const date=d=>new Date(d).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'});
 
 function defang(s){
@@ -213,7 +213,7 @@ function card(p){
   text.rows=3;text.required=true;text.maxLength=10000;label.append(text);form.append(label,send,note);
   form.onsubmit=async e=>{
     e.preventDefault();
-    const value=text.value.trim(),found=detect(value);
+    const value=text.value.trim(),found=detect(pseudo()+'\n'+value);
     if(!value)return;
     if(found.length){note.textContent=blocked(found);return}
     send.disabled=true;
@@ -309,7 +309,7 @@ $('q').oninput=list;
 cats.forEach(n=>$('cat').add(new Option(n,n)));
 
 $('send').onclick=async()=>{
-  const t=$('title').value.trim(),b=$('body').value.trim(),found=detect(t+'\n'+b);
+  const t=$('title').value.trim(),b=$('body').value.trim(),found=detect(pseudo()+'\n'+t+'\n'+b);
   if(!user)return;
   if(t.length<8||!b){$('msg').textContent='Ajoutez un titre d’au moins 8 caractères et un message.';return}
   if(found.length){$('msg').textContent=blocked(found);return}
@@ -329,7 +329,12 @@ $('inForm').onsubmit=async e=>{
 };
 $('upForm').onsubmit=async e=>{
   e.preventDefault();if(!db)return;
-  const options={data:{pseudo:$('upName').value.trim()}};
+  const name=$('upName').value.trim();
+  if(!/^[A-Za-z][A-Za-z0-9_-]{2,29}$/.test(name)||detect(name).length){
+    $('upMsg').textContent='Pseudo invalide ou contenant des données personnelles.';
+    return;
+  }
+  const options={data:{pseudo:name}};
   if(location.protocol.startsWith('http'))options.emailRedirectTo=location.origin+location.pathname;
   const {data,error}=await db.auth.signUp({email:$('upMail').value.trim(),password:$('upPwd').value,options});
   $('upPwd').value='';
