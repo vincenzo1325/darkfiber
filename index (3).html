@@ -114,7 +114,6 @@ mark{background:#cdeeff;color:var(--ink);border-radius:4px}
 <section id="inscription" hidden>
 <h2>Créer un compte</h2>
 <form id="upForm">
-<label for="upName">Pseudo (3 à 30 caractères, sans espace ni accent)</label><input id="upName" autocomplete="username" pattern="[A-Za-z0-9_\-]{3,30}" required>
 <label for="upMail">Adresse e-mail</label><input id="upMail" type="email" autocomplete="email" required>
 <label for="upPwd">Mot de passe (12 caractères minimum)</label><input id="upPwd" type="password" autocomplete="new-password" minlength="12" required>
 <p>En vous inscrivant, vous acceptez la <a href="#charte">charte et la politique de confidentialité</a>.</p>
@@ -164,7 +163,11 @@ const ready=SUPABASE_KEY.startsWith('sb_publishable_')&&window.supabase;
 const db=ready?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 let user=null,posts=[],cat=-1,loadId=0;
 const isAdmin=()=>!!user&&(user.email||'').toLowerCase()===ADMIN;
-const pseudo=()=>user.user_metadata?.pseudo||'membre';
+const pseudo=()=>{
+  const serverPseudo=user?.app_metadata?.pseudo;
+  if(typeof serverPseudo==='string' && /^[A-Za-z0-9_-]{3,30}$/.test(serverPseudo))return serverPseudo;
+  return 'membre-'+(user?.id||'inconnu').replace(/[^a-z0-9]/gi,'').slice(0,12).toLowerCase();
+};
 const date=d=>new Date(d).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'});
 
 function defang(s){
@@ -332,11 +335,11 @@ $('inForm').onsubmit=async e=>{
 };
 $('upForm').onsubmit=async e=>{
   e.preventDefault();if(!db)return;
-  const options={data:{pseudo:$('upName').value.trim()}};
+  const options={};
   if(location.protocol.startsWith('http'))options.emailRedirectTo=location.origin+location.pathname;
   const {data,error}=await db.auth.signUp({email:$('upMail').value.trim(),password:$('upPwd').value,options});
   $('upPwd').value='';
-  if(error)$('upMsg').textContent='Inscription impossible. Ce pseudo est peut-être déjà pris, ou le mot de passe trop faible.';
+  if(error)$('upMsg').textContent='Inscription impossible. Vérifiez votre adresse e-mail et utilisez un mot de passe assez fort.';
   else $('upMsg').textContent=data.session?'':'Vérifiez votre boîte e-mail pour confirmer votre inscription.';
 };
 $('out').onclick=async()=>{const {error}=await db.auth.signOut({scope:'local'});if(error)flash('Déconnexion impossible.');else location.hash='connexion'};
