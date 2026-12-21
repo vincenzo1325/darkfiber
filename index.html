@@ -181,7 +181,7 @@ function render(src,box){
     if(i%2){box.append(el('pre',part.replace(/^\n/,'')));return}
     part.split('\n').filter(l=>l.trim()).forEach(l=>{
       if(l.startsWith('## '))box.append(el('h3',l.slice(3)));
-      else{const p=el('p');l.split(/(hxxps?:\/\/\S+|\S*\[\.\]\S*)/i).forEach((x,j)=>p.append(j%2?el('mark',x):x));box.append(p)}
+      else{const p=el('p');l.split(/(\s+)/).forEach(x=>p.append((/hxxps?:\/\//i.test(x)||x.includes('[.]'))?el('mark',x):x));box.append(p)}
     });
   });
 }
