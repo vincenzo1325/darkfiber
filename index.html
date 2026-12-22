@@ -161,7 +161,8 @@ const db=ready?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 let user=null,posts=[],cat=-1,loadId=0;
 const isAdmin=()=>!!user&&(user.email||'').toLowerCase()===ADMIN;
 const pseudo=()=>{
-  const serverPseudo=user?.app_metadata?.pseudo;
+  const pseudo=()=>{const brut=String(user?.user_metadata?.pseudo||'membre').replace(/[^\p{L}\p{N}_-]/gu,'').slice(0,32);return brut||'membre';};
+
   if(typeof serverPseudo==='string' && /^[A-Za-z0-9_-]{3,30}$/.test(serverPseudo))return serverPseudo;
   return 'membre-'+(user?.id||'inconnu').replace(/[^a-z0-9]/gi,'').slice(0,12).toLowerCase();
 };
@@ -177,7 +178,8 @@ const detect=s=>rules.filter(r=>r[1].test(s)).map(r=>r[0]);
 const blocked=found=>'Publication bloquée, données personnelles détectées : '+found.join(', ')+'.';
 // Rendu uniquement par nœuds texte : aucun HTML saisi n'est interprété.
 function render(src,box){
-  src.split('```').forEach((part,i)=>{
+  else{const p=el('p');l.split(/(hxxps?:\/\/[^\s<>]+|[^\s\[\]]+\[\.\][^\s<>]*)/i).forEach((x,j)=>p.append(j%2?el('mark',x):x));box.append(p)}
+
     if(i%2){box.append(el('pre',part.replace(/^\n/,'')));return}
     part.split('\n').filter(l=>l.trim()).forEach(l=>{
       if(l.startsWith('## '))box.append(el('h3',l.slice(3)));
@@ -307,12 +309,16 @@ function setUser(next){
 
 const tpls={w:'## Épreuve (terminée)\n\n## Démarche\n\n## Ce que cela apprend au défenseur\n\n## Remédiation\n',m:'## Question posée\n\n## Sources consultées\n\n## Vérification\n\n## Niveau de confiance\n\n## Limites éthiques\n'};
 $('tpl').onchange=e=>{const b=$('body');if(e.target.value)b.value=(b.value?b.value+'\n':'')+tpls[e.target.value];preview()};
-$('title').oninput=$('body').oninput=preview;
-$('q').oninput=list;
-cats.forEach(n=>$('cat').add(new Option(n,n)));
-
 $('send').onclick=async()=>{
-  const t=$('title').value.trim(),b=$('body').value.trim(),found=detect(t+'\n'+b);
+  const t=$('title').value.trim(),b=$('body').value.trim(),category=$('cat').value;
+  if(!user)return;
+  if(!cats.includes(category)){$('msg').textContent='Catégorie invalide.';return}
+  if(t.length<8||t.length>200||!b||b.length>10000){$('msg').textContent='Titre : 8 à 200 caractères. Message : 1 à 10 000 caractères.';return}
+  const found=detect(t+'\n'+b);
+  if(found.length){$('msg').textContent=blocked(found);return}
+  $('send').disabled=true;
+  const {error}=await db.from('posts').insert({user_id:user.id,author:pseudo(),category,title:defang(t).slice(0,200),content:defang(b).slice(0,12000)});
+
   if(!user)return;
   if(t.length<8||!b){$('msg').textContent='Ajoutez un titre d’au moins 8 caractères et un message.';return}
   if(found.length){$('msg').textContent=blocked(found);return}
@@ -373,8 +379,10 @@ if(db){
     form.append(el('h2','Choisir un nouveau mot de passe'),label,el('button','Enregistrer','main'),note);
     form.onsubmit=async e=>{
       e.preventDefault();
-      const {error}=await db.auth.updateUser({password:input.value});
-      if(error){note.textContent='Modification impossible. Essayez un mot de passe différent ou redemandez un lien.';return}
+      const recoveryParams=new URLSearchParams(location.hash.replace(/^#/,'')||location.search);
+if(recoveryParams.get('type')==='recovery')db.auth.getSession().then(({data})=>{if(data.session)askNewPassword()});
+if(recoveryParams.has('error_code'))flash('Ce lien est expiré ou déjà utilisé. Demandez-en un nouveau.');
+
       await db.auth.signOut({scope:'others'});
       form.remove();shown=false;flash('Votre mot de passe a été modifié.');location.hash='sujets';
     };
