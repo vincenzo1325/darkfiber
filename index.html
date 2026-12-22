@@ -86,8 +86,8 @@ mark{background:#cdeeff;color:var(--ink);border-radius:4px}
 <h2>Nouveau message</h2>
 <label for="cat">Catégorie</label><select id="cat"></select>
 <label for="tpl">Modèle</label><select id="tpl"><option value="">Message libre</option><option value="w">Write-up CTF</option><option value="m">Méthodologie OSINT</option></select>
-<label for="title">Titre</label><input id="title" maxlength="160">
-<label for="body">Message (## pour un intertitre, ``` pour du code)</label><textarea id="body" rows="12" maxlength="20000"></textarea>
+<label for="title">Titre</label><input id="title" maxlength="200">
+<label for="body">Message (## pour un intertitre, ``` pour du code)</label><textarea id="body" rows="12" maxlength="10000"></textarea>
 <p><button class="main" id="send">Publier</button></p>
 <p id="msg" role="status"></p>
 </div>
@@ -114,8 +114,10 @@ mark{background:#cdeeff;color:var(--ink);border-radius:4px}
 <section id="inscription" hidden>
 <h2>Créer un compte</h2>
 <form id="upForm">
+<label for="upName">Pseudo (3 à 30 caractères, sans espace ni accent)</label><input id="upName" autocomplete="username" pattern="[A-Za-z0-9_\-]{3,30}" required>
 <label for="upMail">Adresse e-mail</label><input id="upMail" type="email" autocomplete="email" required>
 <label for="upPwd">Mot de passe (12 caractères minimum)</label><input id="upPwd" type="password" autocomplete="new-password" minlength="12" required>
+<p>En vous inscrivant, vous acceptez la <a href="#charte">charte et la politique de confidentialité</a>.</p>
 <p><button class="main">S’inscrire</button></p>
 </form>
 <p id="upMsg" class="warn" role="status"></p>
@@ -127,21 +129,23 @@ mark{background:#cdeeff;color:var(--ink);border-radius:4px}
 <li><b>Défensif et légal.</b> Aucun accès à un système sans autorisation explicite.</li>
 <li><b>Pas de doxxing.</b> Aucune donnée personnelle sur un tiers, même trouvée en source ouverte.</li>
 <li><b>Pas de données volées</b>, ni fichiers, ni extraits, ni liens pour les obtenir.</li>
-<li><b>Pas d’outil d’attaque prêt à l’emploi.</b></li>’
+<li><b>Pas d’outil d’attaque prêt à l’emploi.</b></li>
 <li><b>Pas de harcèlement</b> ni d’enquête collective contre une personne.</li>
 <li><b>Sourcer et nuancer :</b> faits, hypothèses, niveau de confiance.</li>
-<li><b>Modération motivée</b> : contestable en écrivant à l’adresse de contact.</li></ol><h2>Mentions légales</h2>
-<p><b>Éditeur :</b> forum non professionnel géré par un particulier (pseudo RootGuard).<br>
-<b>Contact :</b> claudevincenzo@gmail.com<br>
-<b>Hébergeur :</b> GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.</p>
+<li><b>Modération motivée</b> : vous pouvez contester une décision en écrivant à l’adresse de contact.</li>
+</ol>
+<h2>Mentions légales</h2>
+<p><b>Éditeur :</b> DarkFiber est un forum non professionnel géré par un particulier (pseudo RootGuard).<br>
+<b>Contact :</b> <a href="mailto:contact.darkfiber@proton.me">contact.darkfiber@proton.me</a><br>
+<b>Hébergeur du site :</b> GitHub Pages, GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.</p>
 <h2>Confidentialité</h2>
-<p><b>Données :</b> e-mail, pseudo, mot de passe haché, sujets, réponses, signalements et journaux techniques.</p>
-<p><b>Utilisation :</b> gérer les comptes, faire fonctionner et modérer le forum. Aucune vente de données, aucune publicité.</p>
-<p><b>Visibilité :</b> les membres connectés voient votre pseudo et vos messages, pas votre e-mail.</p>
-<p><b>Prestataires :</b> Supabase, Google (e-mails et polices), GitHub et jsDelivr. Des données peuvent être traitées hors de l’Union européenne.</p>
-<p><b>Durée :</b> tant que le compte existe, puis suppression sur demande, sauf obligation légale.</p>
-<p><b>Navigateur :</b> le stockage local sert à vous garder connecté.</p>
-<p><b>Vos droits :</b> accès, rectification, effacement, limitation et opposition via l’adresse de contact. Réclamation possible auprès de la CNIL.</p>
+<p><b>Données enregistrées :</b> adresse e-mail, pseudo, mot de passe (conservé sous forme hachée), sujets, réponses, signalements et journaux techniques des prestataires.</p>
+<p><b>Utilisation :</b> gérer votre compte, faire fonctionner le forum et le modérer. Les données ne sont pas vendues et le forum n’affiche pas de publicité.</p>
+<p><b>Visibilité :</b> les membres connectés voient votre pseudo et vos messages. Votre e-mail ne leur est pas affiché.</p>
+<p><b>Prestataires :</b> Supabase (comptes et base de données), Google (envoi des e-mails et polices d’écriture), GitHub (hébergement) et jsDelivr (bibliothèque JavaScript). Certains peuvent traiter des données hors de l’Union européenne.</p>
+<p><b>Durée :</b> les données du compte sont conservées tant qu’il existe, puis supprimées sur demande, sauf obligation légale de conservation.</p>
+<p><b>Stockage dans le navigateur :</b> il sert uniquement à vous garder connecté.</p>
+<p><b>Vos droits :</b> accès, rectification, effacement, limitation et opposition, en écrivant à l’adresse de contact. Vous pouvez aussi saisir la CNIL (cnil.fr).</p>
 </section>
 </main>
 </div>
@@ -149,23 +153,24 @@ mark{background:#cdeeff;color:var(--ink);border-radius:4px}
 <script>
 const SUPABASE_URL='https://xkyoegpdaasmbywapgjz.supabase.co';
 const SUPABASE_KEY='sb_publishable_o4FzK5Za8LBTJ3GFYM32Wg_C4zXnZFz'; // jamais de clé sb_secret_ ni service_role ici
-// Sert uniquement à l'affichage : la vraie protection est la règle RLS en base.
-const ADMIN='claudevincenzo@gmail.com';
+// Affichage uniquement. Le rôle vient de app_metadata, modifiable seulement côté serveur.
+// La vraie protection est la règle RLS en base (fonction public.is_admin).
 
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const flash=t=>{$('flash').textContent=t||''};
+// Paramètres du lien reçu par e-mail, lus avant que Supabase ne nettoie l'adresse.
+const linkParams=new URLSearchParams(location.hash.slice(1));
+const isRecovery=linkParams.get('type')==='recovery';
+const linkError=linkParams.get('error_code');
 const cats=['Entraide débutants','AppSec','Blue Team','CTI','GEOINT / IMINT','SOCMINT','OPSEC','Write-ups CTF'];
 const ready=SUPABASE_KEY.startsWith('sb_publishable_')&&window.supabase;
 const db=ready?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 let user=null,posts=[],cat=-1,loadId=0;
-const isAdmin=()=>!!user&&(user.email||'').toLowerCase()===ADMIN;
-const pseudo=()=>{
-  const pseudo=()=>{const brut=String(user?.user_metadata?.pseudo||'membre').replace(/[^\p{L}\p{N}_-]/gu,'').slice(0,32);return brut||'membre';};
-
-  if(typeof serverPseudo==='string' && /^[A-Za-z0-9_-]{3,30}$/.test(serverPseudo))return serverPseudo;
-  return 'membre-'+(user?.id||'inconnu').replace(/[^a-z0-9]/gi,'').slice(0,12).toLowerCase();
-};
+const isAdmin=()=>user?.app_metadata?.role==='admin';
+const pseudo=()=>String(user?.user_metadata?.pseudo??'').replace(/[\u0000-\u001F\u007F]/g,'').trim().slice(0,32)||'membre';
+const CTRL_TITLE=/[\u0000-\u001F\u007F]/;
+const CTRL_BODY=/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/; // tabulation et retours à la ligne autorisés
 const date=d=>new Date(d).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'});
 
 function defang(s){
@@ -178,12 +183,17 @@ const detect=s=>rules.filter(r=>r[1].test(s)).map(r=>r[0]);
 const blocked=found=>'Publication bloquée, données personnelles détectées : '+found.join(', ')+'.';
 // Rendu uniquement par nœuds texte : aucun HTML saisi n'est interprété.
 function render(src,box){
-  else{const p=el('p');l.split(/(hxxps?:\/\/[^\s<>]+|[^\s\[\]]+\[\.\][^\s<>]*)/i).forEach((x,j)=>p.append(j%2?el('mark',x):x));box.append(p)}
-
+  src.split('```').forEach((part,i)=>{
     if(i%2){box.append(el('pre',part.replace(/^\n/,'')));return}
     part.split('\n').filter(l=>l.trim()).forEach(l=>{
-      if(l.startsWith('## '))box.append(el('h3',l.slice(3)));
-      else{const p=el('p');l.split(/(\s+)/).forEach(x=>p.append((/hxxps?:\/\//i.test(x)||x.includes('[.]'))?el('mark',x):x));box.append(p)}
+      if(l.startsWith('## ')){box.append(el('h3',l.slice(3)));return}
+      const p=el('p');
+      l.split(' ').forEach((word,j)=>{
+        if(j)p.append(' ');
+        const low=word.toLowerCase();
+        p.append(low.startsWith('hxxp://')||low.startsWith('hxxps://')||word.includes('[.]')?el('mark',word):word);
+      });
+      box.append(p);
     });
   });
 }
@@ -218,11 +228,15 @@ function card(p){
   text.rows=3;text.required=true;text.maxLength=10000;label.append(text);form.append(label,send,note);
   form.onsubmit=async e=>{
     e.preventDefault();
-    const value=text.value.trim(),found=detect(value);
+    const value=text.value.trim();
     if(!value)return;
+    if(value.length>10000||CTRL_BODY.test(value)){note.textContent='Réponse invalide : 10 000 caractères maximum, sans caractères de contrôle.';return}
+    const found=detect(value);
     if(found.length){note.textContent=blocked(found);return}
+    const content=defang(value);
+    if(content.length>20000){note.textContent='Réponse trop longue une fois les liens neutralisés.';return}
     send.disabled=true;
-    const {error}=await db.from('comments').insert({post_id:p.id,user_id:user.id,author:pseudo(),content:defang(value)});
+    const {error}=await db.from('comments').insert({post_id:p.id,user_id:user.id,author:pseudo(),content});
     send.disabled=false;
     if(error){note.textContent='Envoi impossible.';return}
     text.value='';note.textContent='';loadComments(p.id,replies);
@@ -265,10 +279,13 @@ async function loadPosts(){
   posts=data;list();
 }
 
+let modLoadId=0;
 async function loadReports(){
+  const id=++modLoadId;
   $('queue').replaceChildren();
   if(!isAdmin())return;
   const {data,error}=await db.from('reports').select('id,created_at,posts(id,title,author,content)').order('created_at',{ascending:false}).limit(100);
+  if(id!==modLoadId||!isAdmin())return; // réponse périmée : ignorée
   if(error){$('queue').append(el('p','Impossible de charger les signalements.','warn'));return}
   $('queue').replaceChildren(...data.filter(r=>r.posts).map(r=>{
     const d=el('article',null,'thread-card'),keep=el('button','Conserver le sujet');
@@ -309,24 +326,27 @@ function setUser(next){
 
 const tpls={w:'## Épreuve (terminée)\n\n## Démarche\n\n## Ce que cela apprend au défenseur\n\n## Remédiation\n',m:'## Question posée\n\n## Sources consultées\n\n## Vérification\n\n## Niveau de confiance\n\n## Limites éthiques\n'};
 $('tpl').onchange=e=>{const b=$('body');if(e.target.value)b.value=(b.value?b.value+'\n':'')+tpls[e.target.value];preview()};
-$('send').onclick=async()=>{
-  const t=$('title').value.trim(),b=$('body').value.trim(),category=$('cat').value;
-  if(!user)return;
-  if(!cats.includes(category)){$('msg').textContent='Catégorie invalide.';return}
-  if(t.length<8||t.length>200||!b||b.length>10000){$('msg').textContent='Titre : 8 à 200 caractères. Message : 1 à 10 000 caractères.';return}
-  const found=detect(t+'\n'+b);
-  if(found.length){$('msg').textContent=blocked(found);return}
-  $('send').disabled=true;
-  const {error}=await db.from('posts').insert({user_id:user.id,author:pseudo(),category,title:defang(t).slice(0,200),content:defang(b).slice(0,12000)});
+$('title').oninput=$('body').oninput=preview;
+$('q').oninput=list;
+cats.forEach(n=>$('cat').add(new Option(n,n)));
 
+$('send').onclick=async()=>{
   if(!user)return;
-  if(t.length<8||!b){$('msg').textContent='Ajoutez un titre d’au moins 8 caractères et un message.';return}
-  if(found.length){$('msg').textContent=blocked(found);return}
+  const t=$('title').value.trim(),b=$('body').value.trim(),c=$('cat').value;
+  const say=m=>{$('msg').textContent=m};
+  if(!cats.includes(c)){say('Choisissez une catégorie valide.');return}
+  if(t.length<8||t.length>200){say('Le titre doit contenir de 8 à 200 caractères.');return}
+  if(b.length<1||b.length>10000){say('Le message doit contenir de 1 à 10 000 caractères.');return}
+  if(CTRL_TITLE.test(t)||CTRL_BODY.test(b)){say('Les caractères de contrôle sont interdits.');return}
+  const found=detect(t+'\n'+b);
+  if(found.length){say(blocked(found));return}
+  const title=defang(t),content=defang(b);
+  if(title.length>200){say('Le titre est trop long une fois les liens neutralisés.');return}
   $('send').disabled=true;
-  const {error}=await db.from('posts').insert({user_id:user.id,author:pseudo(),category:$('cat').value,title:defang(t).slice(0,200),content:defang(b)});
+  const {error}=await db.from('posts').insert({user_id:user.id,author:pseudo(),category:c,title,content});
   $('send').disabled=false;
-  if(error){$('msg').textContent='Publication impossible.';return}
-  $('title').value=$('body').value=$('tpl').value=$('msg').textContent='';preview();
+  if(error){say('Publication impossible.');return}
+  $('title').value=$('body').value=$('tpl').value='';say('');preview();
   await loadPosts();location.hash='sujets';
 };
 
@@ -338,25 +358,16 @@ $('inForm').onsubmit=async e=>{
 };
 $('upForm').onsubmit=async e=>{
   e.preventDefault();if(!db)return;
-  const options={};
+  const options={data:{pseudo:$('upName').value.trim()}};
   if(location.protocol.startsWith('http'))options.emailRedirectTo=location.origin+location.pathname;
   const {data,error}=await db.auth.signUp({email:$('upMail').value.trim(),password:$('upPwd').value,options});
   $('upPwd').value='';
-  if(error)$('upMsg').textContent='Inscription impossible. Vérifiez votre adresse e-mail et utilisez un mot de passe assez fort.';
+  if(error)$('upMsg').textContent='Inscription impossible. Ce pseudo est peut-être déjà pris, ou le mot de passe trop faible.';
   else $('upMsg').textContent=data.session?'':'Vérifiez votre boîte e-mail pour confirmer votre inscription.';
 };
 $('out').onclick=async()=>{const {error}=await db.auth.signOut({scope:'local'});if(error)flash('Déconnexion impossible.');else location.hash='connexion'};
 
-addEventListener('hashchange',route);
-list();preview();route();
-if(db){
-  // setTimeout : ne pas appeler Supabase à l'intérieur même de ce rappel.
-  db.auth.onAuthStateChange((_event,session)=>setTimeout(()=>setUser(session?.user||null),0));
-}else flash(window.supabase?'Configuration incomplète : collez votre clé publishable dans le fichier.':'La bibliothèque Supabase n’a pas pu être chargée.');
-</script><script>
-// Mot de passe oublié
-(()=>{
-  if(!db)return;
+function addForgotButton(){
   const forgot=el('button','Mot de passe oublié ?');
   forgot.type='button';
   forgot.onclick=async()=>{
@@ -368,29 +379,39 @@ if(db){
     setTimeout(()=>{forgot.disabled=false},60000);
   };
   $('inForm').append(forgot);
+}
 
-  let shown=false;
-  function askNewPassword(){
-    if(shown)return;
-    shown=true;
-    const form=el('form',null,'thread-card'),input=el('input'),note=el('p',null,'warn');
-    input.type='password';input.minLength=12;input.required=true;input.autocomplete='new-password';
-    const label=el('label','Nouveau mot de passe (12 caractères minimum)');label.append(input);
-    form.append(el('h2','Choisir un nouveau mot de passe'),label,el('button','Enregistrer','main'),note);
-    form.onsubmit=async e=>{
-      e.preventDefault();
-      const recoveryParams=new URLSearchParams(location.hash.replace(/^#/,'')||location.search);
-if(recoveryParams.get('type')==='recovery')db.auth.getSession().then(({data})=>{if(data.session)askNewPassword()});
-if(recoveryParams.has('error_code'))flash('Ce lien est expiré ou déjà utilisé. Demandez-en un nouveau.');
+let recoveryFormShown=false;
+function askNewPassword(){
+  if(recoveryFormShown)return;
+  recoveryFormShown=true;
+  const form=el('form',null,'thread-card'),input=el('input'),note=el('p',null,'warn');
+  input.type='password';input.minLength=12;input.required=true;input.autocomplete='new-password';
+  const label=el('label','Nouveau mot de passe (12 caractères minimum)');label.append(input);
+  form.append(el('h2','Choisir un nouveau mot de passe'),label,el('button','Enregistrer','main'),note);
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    const {error}=await db.auth.updateUser({ password: input.value });
+    if(error){note.textContent='Modification impossible. Essayez un mot de passe différent ou redemandez un lien.';return}
+    await db.auth.signOut({ scope: 'others' });
+    form.remove();recoveryFormShown=false;
+    flash('Votre mot de passe a été modifié.');location.hash='sujets';
+  };
+  document.querySelector('main').before(form);
+}
 
-      await db.auth.signOut({scope:'others'});
-      form.remove();shown=false;flash('Votre mot de passe a été modifié.');location.hash='sujets';
-    };
-    document.querySelector('main').before(form);
-  }
-  db.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'&&session)setTimeout(askNewPassword,0)});
-  if(location.hash.includes('error_code='))flash('Ce lien est expiré ou déjà utilisé. Demandez-en un nouveau.');
-})();
+addEventListener('hashchange',route);
+list();preview();route();
+if(db){
+  addForgotButton();
+  // setTimeout : ne pas appeler Supabase à l'intérieur même de ce rappel.
+  db.auth.onAuthStateChange((event,session)=>setTimeout(()=>{
+    setUser(session?.user||null);
+    if(event==='PASSWORD_RECOVERY')askNewPassword();
+  },0));
+  if(isRecovery)db.auth.getSession().then(({data})=>{if(data.session)askNewPassword()});
+  if(linkError)flash('Ce lien est expiré ou déjà utilisé. Demandez-en un nouveau.');
+}else flash(window.supabase?'Configuration incomplète : collez votre clé publishable dans le fichier.':'La bibliothèque Supabase n’a pas pu être chargée.');
 </script>
 </body>
 </html>
