@@ -467,6 +467,69 @@ if(db){
   if(isRecovery)db.auth.getSession().then(({data})=>{if(data.session)askNewPassword()});
   if(linkError)flash('Ce lien est expiré ou déjà utilisé. Demandez-en un nouveau.');
 }else flash(window.supabase?'Configuration incomplète : collez votre clé publishable dans le fichier.':'La bibliothèque Supabase n’a pas pu être chargée.');
-</script>
+async function stripExifAndCompress(file){
+  const allowed=['image/jpeg','image/png','image/webp'];
+  if(!allowed.includes(file.type))throw new Error('Format refusé (JPG, PNG ou WebP uniquement).');
+  const bmp=await createImageBitmap(file);
+  const maxW=1600;
+  const scale=bmp.width>maxW?maxW/bmp.width:1;
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.round(bmp.width*scale);
+  canvas.height=Math.round(bmp.height*scale);
+  canvas.getContext('2d').drawImage(bmp,0,0,canvas.width,canvas.height);
+  bmp.close();
+  const blob=await new Promise(res=>canvas.toBlob(res,'image/webp',0.85));
+  if(!blob||blob.size>2097152)throw new Error('Image trop lourde après compression (max 2 Mo).');
+  return blob;
+}
+
+function attachPhotoDropzones(){
+  document.querySelectorAll('textarea').forEach(ta=>{
+    if(ta.dataset.photoReady)return;
+    ta.dataset.photoReady='1';
+    const zone=document.createElement('div');
+    zone.textContent='Glisser une photo ici ou cliquer (JPG, PNG, WebP — EXIF supprimés)';
+    zone.style.cssText='margin:6px 0;padding:10px;border:1px dashed #8a99ad;border-radius:8px;font-size:.85rem;cursor:pointer;text-align:center;';
+    const picker=document.createElement('input');
+    picker.type='file';
+    picker.accept='image/jpeg,image/png,image/webp';
+    picker.style.display='none';
+
+    const handleFile=async file=>{
+      if(!file)return;
+      if(!db||!user){flash('Connectez-vous pour ajouter une photo.');return;}
+      zone.textContent='Nettoyage EXIF et envoi...';
+      try{
+        const cleanBlob=await stripExifAndCompress(file);
+        const path=user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.webp';
+        const {error}=await db.storage.from('forum-images').upload(path,cleanBlob,{contentType:'image/webp',upsert:false});
+        if(error)throw error;
+        const {data}=db.storage.from('forum-images').getPublicUrl(path);
+        const sep=ta.value&&!ta.value.endsWith('\n')?'\n':'';
+        ta.value+=sep+'!('+data.publicUrl+')\n';
+        flash('Photo ajoutée sans métadonnées EXIF.');
+      }catch(err){
+        flash(err.message||'Envoi de la photo impossible.');
+      }finally{
+        zone.textContent='Glisser une photo ici ou cliquer (JPG, PNG, WebP — EXIF supprimés)';
+        picker.value='';
+      }
+    };
+
+    zone.onclick=()=>picker.click();
+    picker.onchange=()=>handleFile(picker.files[0]);
+    zone.ondragover=e=>{e.preventDefault();zone.style.borderColor='#0a67d8';};
+    zone.ondragleave=()=>{zone.style.borderColor='#8a99ad';};
+    zone.ondrop=e=>{
+      e.preventDefault();
+      zone.style.borderColor='#8a99ad';
+      handleFile(e.dataTransfer.files[0]);
+    };
+    ta.parentNode.insertBefore(zone,ta.nextSibling);
+    ta.parentNode.insertBefore(picker,zone.nextSibling);
+  });
+}
+setInterval(attachPhotoDropzones,600);
+
 </body>
 </html>
