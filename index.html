@@ -361,7 +361,8 @@ function mountTurnstile(kind,formId){
   const box=el('div','');box.style.margin='10px 0';
   tsState[kind].box=box;
   const btn=form.querySelector('button[type="submit"],button.main');
-  if(btn)form.insertBefore(box,btn);else form.append(box);
+  if(btn&&btn.parentNode)btn.parentNode.insertBefore(box,btn);else form.append(box);
+
   const draw=()=>{
     if(!window.turnstile){setTimeout(draw,250);return;}
     if(!box.isConnected||tsState[kind].id!==null)return;
