@@ -406,6 +406,9 @@ $('inForm').onsubmit=async e=>{
 };
 $('upForm').onsubmit=async e=>{
   e.preventDefault();if(!db)return;
+if(e.target.site_web&&e.target.site_web.value.trim()!=='')return;
+
+
   const captchaToken=tsState.up.token;
   if(!captchaToken){$('upMsg').textContent='Validez la vérification anti-bot juste au-dessus.';return;}
   const options={data:{pseudo:$('upName').value.trim()},captchaToken};
