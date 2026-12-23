@@ -380,11 +380,26 @@ function resetTurnstile(kind){
   if(window.turnstile&&tsState[kind].id!==null)window.turnstile.reset(tsState[kind].id);
 }
 setInterval(()=>{mountTurnstile('in','inForm');mountTurnstile('up','upForm');},400);
+function attachHoneypot(formId){
+  const form=$(formId);
+  if(!form||form.querySelector('input[name="site_web"]'))return;
+  const hp=document.createElement('input');
+  hp.type='text';
+  hp.name='site_web';
+  hp.tabIndex=-1;
+  hp.autocomplete='off';
+  hp.setAttribute('aria-hidden','true');
+  hp.style.cssText='position:absolute;left:-9999px;width:1px;height:1px;opacity:0;';
+  form.appendChild(hp);
+}
+setInterval(()=>{attachHoneypot('inForm');attachHoneypot('upForm');},400);
 
 $('inForm').onsubmit=async e=>{
   e.preventDefault();if(!db)return;
+  if(e.target.site_web&&e.target.site_web.value.trim()!=='')return;
   const captchaToken=tsState.in.token;
   if(!captchaToken){$('inMsg').textContent='Validez la vérification anti-bot juste au-dessus.';return;}
+
   const {error}=await db.auth.signInWithPassword({email:$('inMail').value.trim(),password:$('inPwd').value,options:{captchaToken}});
   $('inPwd').value='';resetTurnstile('in');
   $('inMsg').textContent=error?'Connexion impossible. Vérifiez vos identifiants et confirmez votre e-mail.':'';
