@@ -1,0 +1,33 @@
+-- DarkFiber : le rôle administrateur ne dépend plus d'une adresse e-mail.
+-- À exécuter UNE FOIS dans Supabase > SQL Editor, avec le nouveau index.html.
+-- app_metadata ne peut être modifié que côté serveur : un membre ne peut pas se l'attribuer.
+begin;
+
+-- 1. Donner le rôle à votre compte (remplacez l'adresse si besoin)
+update auth.users
+   set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb
+ where lower(email) = 'claudevincenzo@gmail.com';
+
+-- 2. Les règles RLS lisent désormais ce rôle (jeton de connexion), plus l'e-mail
+create or replace function public.is_admin() returns boolean
+language sql stable set search_path = '' as $$
+  select coalesce(auth.jwt() -> 'app_metadata' ->> 'role' = 'admin', false)
+$$;
+
+-- 3. Pseudos réservés : refusés pour tout le monde, plus d'exception par e-mail
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare p text := coalesce(new.raw_user_meta_data->>'pseudo', 'membre_' || left(new.id::text, 8));
+begin
+  if lower(p) in ('admin','moderateur','moderation','darkfiber') then
+    raise exception 'pseudo reserve';
+  end if;
+  insert into public.profiles (id, pseudo) values (new.id, p);
+  return new;
+end $$;
+
+commit;
+
+-- Vérification : doit afficher 1 ligne avec le rôle admin
+select email, raw_app_meta_data ->> 'role' as role
+  from auth.users where raw_app_meta_data ->> 'role' = 'admin';
