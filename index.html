@@ -531,8 +531,11 @@ function attachPhotoDropzones(){
 }
 setInterval(attachPhotoDropzones,600);
 function renderForumImages(){
-  const prefix=SUPABASE_URL+'/storage/v1/object/public/forum-images/';
-  const re=/!\((https:\/\/[^\s)]+)\)/g;
+      const prefix='https://'+'xkyoegpdaasmbywapgjz'+'.supabase.co/storage/v1/object/public/forum-images/';
+
+
+  const re=/!\s*\((h(?:tt|xx)ps:\/\/[^\s)]+)\)/g;
+
   const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
   const nodes=[];
   let n;
@@ -550,8 +553,9 @@ function renderForumImages(){
     const frag=document.createDocumentFragment();
     let last=0,m;
     while((m=re.exec(text))!==null){
-      if(m.index>last)frag.append(text.slice(last,m.index));
-      const url=m[1];
+            const url=m[1].replace(/^hxxps:\/\//,'https://');
+
+      
       if(url.startsWith(prefix)){
         const img=document.createElement('img');
         img.src=url;
