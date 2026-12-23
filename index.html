@@ -530,6 +530,46 @@ function attachPhotoDropzones(){
   });
 }
 setInterval(attachPhotoDropzones,600);
+function renderForumImages(){
+  const prefix=SUPABASE_URL+'/storage/v1/object/public/forum-images/';
+  const re=/!\((https:\/\/[^\s)]+)\)/g;
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  const nodes=[];
+  let n;
+  while((n=walker.nextNode())){
+    if(!n.nodeValue||!n.nodeValue.includes('!('))continue;
+    const tag=n.parentElement&&n.parentElement.tagName;
+    if(tag==='TEXTAREA'||tag==='INPUT'||tag==='SCRIPT'||tag==='STYLE')continue;
+    nodes.push(n);
+  }
+  nodes.forEach(node=>{
+    const text=node.nodeValue;
+    re.lastIndex=0;
+    if(!re.test(text))return;
+    re.lastIndex=0;
+    const frag=document.createDocumentFragment();
+    let last=0,m;
+    while((m=re.exec(text))!==null){
+      if(m.index>last)frag.append(text.slice(last,m.index));
+      const url=m[1];
+      if(url.startsWith(prefix)){
+        const img=document.createElement('img');
+        img.src=url;
+        img.alt='Photo partagée sur DarkFiber';
+        img.loading='lazy';
+        img.style.cssText='display:block;max-width:100%;height:auto;margin:8px 0;border-radius:8px;';
+        frag.append(img);
+      }else{
+        frag.append(m[0]);
+      }
+      last=re.lastIndex;
+    }
+    if(last<text.length)frag.append(text.slice(last));
+    node.parentNode.replaceChild(frag,node);
+  });
+}
+setInterval(renderForumImages,600);
+</script>
 
 </body>
 </html>
