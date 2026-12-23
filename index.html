@@ -540,7 +540,8 @@ function renderForumImages(){
   const nodes=[];
   let n;
   while((n=walker.nextNode())){
-    if(!n.nodeValue||!n.nodeValue.includes('!('))continue;
+    if(!n.nodeValue||!n.nodeValue.includes('forum-images/'))continue;
+
     const tag=n.parentElement&&n.parentElement.tagName;
     if(tag==='TEXTAREA'||tag==='INPUT'||tag==='SCRIPT'||tag==='STYLE')continue;
     nodes.push(n);
