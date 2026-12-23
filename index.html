@@ -4,10 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DarkFiber, forum défense et OSINT</title>
-<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600&display=swap" 
-  <<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-
-
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#0d1b2e;--muted:#566981;--line:#c3d3e4;--glass:rgba(255,255,255,.72);--blue:#0a67d8;--glow:#5fd0ff;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
@@ -353,51 +350,10 @@ $('send').onclick=async()=>{
   await loadPosts();location.hash='sujets';
 };
 
-const TURNSTILE_SITE_KEY='0x4AAAAAAG-iWXLrhvmQq9yJ';
-const tsState={in:{token:'',id:null},up:{token:'',id:null}};
-function mountTurnstile(kind,formId){
-  const form=$(formId);if(!form||tsState[kind].id!==null)return;
-  const box=el('div','');box.style.margin='10px 0';
-  const btn=form.querySelector('button[type="submit"],button.main');
-  if(btn)form.insertBefore(box,btn);else form.append(box);
-  const draw=()=>{
-    if(!window.turnstile){setTimeout(draw,250);return;}
-    if(tsState[kind].id!==null)return;
-    tsState[kind].id=window.turnstile.render(box,{
-      sitekey:TURNSTILE_SITE_KEY,
-      callback:t=>{tsState[kind].token=t;},
-      'expired-callback':()=>{tsState[kind].token='';},
-      'error-callback':()=>{tsState[kind].token='';}
-    });
-  };
-  draw();
-}
-function resetTurnstile(kind){
-  tsState[kind].token='';
-  if(window.turnstile&&tsState[kind].id!==null)window.turnstile.reset(tsState[kind].id);
-}
-mountTurnstile('in','inForm');
-mountTurnstile('up','upForm');
 $('inForm').onsubmit=async e=>{
   e.preventDefault();if(!db)return;
-  const captchaToken=tsState.in.token;
-  if(!captchaToken){$('inMsg').textContent='Validez la vérification anti-bot juste au-dessus.';return;}
-  const {error}=await db.auth.signInWithPassword({email:$('inMail').value.trim(),password:$('inPwd').value,options:{captchaToken}});
-  $('inPwd').value='';resetTurnstile('in');
-  $('inMsg').textContent=error?'Connexion impossible. Vérifiez vos identifiants et confirmez votre e-mail.':'';
-};
-$('upForm').onsubmit=async e=>{
-  e.preventDefault();if(!db)return;
-  const captchaToken=tsState.up.token;
-  if(!captchaToken){$('upMsg').textContent='Validez la vérification anti-bot juste au-dessus.';return;}
-  const options={data:{pseudo:$('upName').value.trim()},captchaToken};
-  if(location.protocol.startsWith('http'))options.emailRedirectTo=location.origin+location.pathname;
-  const {data,error}=await db.auth.signUp({email:$('upMail').value.trim(),password:$('upPwd').value,options});
-  $('upPwd').value='';resetTurnstile('up');
-  if(error)$('upMsg').textContent='Inscription impossible. Ce pseudo est peut-être déjà pris, ou le mot de passe trop faible.';
-  else $('upMsg').textContent=data.session?'':'Vérifiez votre boîte e-mail pour confirmer votre inscription.';
-};
-
+  const {error}=await db.auth.signInWithPassword({email:$('inMail').value.trim(),password:$('inPwd').value});
+  $('inPwd').value='';
   $('inMsg').textContent=error?'Connexion impossible. Vérifiez vos identifiants et confirmez votre e-mail.':'';
 };
 $('upForm').onsubmit=async e=>{
