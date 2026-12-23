@@ -352,16 +352,19 @@ $('send').onclick=async()=>{
   await loadPosts();location.hash='sujets';
 };
 
-const TURNSTILE_SITE_KEY='0x4AAAAAAG-iWXLrhvmQq9yJ';
-const tsState={in:{token:'',id:null},up:{token:'',id:null}};
+const TURNSTILE_SITE_KEY='0x4AAAAAAG-iWXLrhvmQq9yj';
+const tsState={in:{token:'',id:null,box:null},up:{token:'',id:null,box:null}};
 function mountTurnstile(kind,formId){
-  const form=$(formId);if(!form||tsState[kind].id!==null)return;
+  const form=$(formId);if(!form)return;
+  if(tsState[kind].box&&form.contains(tsState[kind].box))return;
+  tsState[kind].token='';tsState[kind].id=null;
   const box=el('div','');box.style.margin='10px 0';
+  tsState[kind].box=box;
   const btn=form.querySelector('button[type="submit"],button.main');
   if(btn)form.insertBefore(box,btn);else form.append(box);
   const draw=()=>{
     if(!window.turnstile){setTimeout(draw,250);return;}
-    if(tsState[kind].id!==null)return;
+    if(!box.isConnected||tsState[kind].id!==null)return;
     tsState[kind].id=window.turnstile.render(box,{
       sitekey:TURNSTILE_SITE_KEY,
       callback:t=>{tsState[kind].token=t;},
@@ -375,8 +378,8 @@ function resetTurnstile(kind){
   tsState[kind].token='';
   if(window.turnstile&&tsState[kind].id!==null)window.turnstile.reset(tsState[kind].id);
 }
-mountTurnstile('in','inForm');
-mountTurnstile('up','upForm');
+setInterval(()=>{mountTurnstile('in','inForm');mountTurnstile('up','upForm');},400);
+
 $('inForm').onsubmit=async e=>{
   e.preventDefault();if(!db)return;
   const captchaToken=tsState.in.token;
