@@ -71,7 +71,8 @@ mark{background:#cdeeff;color:var(--ink);border-radius:4px}
 <a href="#publier">Publier</a>
 <a href="#moderation" id="modLink" hidden>Modération</a>
 <a href="#charte">Charte</a>
-  <a href="feed.xml" type="application/rss+xml">RSS</a>
+  <a href="feed.xml" type="application/rss+xml" onclick="event.preventDefault(); const u = new URL('feed.xml', location.href).href; navigator.clipboard?.writeText(u).then(() => { const t = this.textContent; this.textContent = 'RSS copié !'; setTimeout(() => this.textContent = t, 1800); }).catch(() => prompt('Copie ce lien RSS :', u));">RSS</a>
+
 
 <a href="#connexion" id="inLink">Se connecter</a>
 <a href="#inscription" id="upLink">S’inscrire</a>
