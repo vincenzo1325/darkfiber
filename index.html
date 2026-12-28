@@ -336,6 +336,10 @@ desc: 'Premier épisode de la série L’OMBRE NUMÉRIQUE.',
       b.append(el('span', r.label), el('span', String(r.items.length), 'count'));
       b.onclick = () => {
         $('listTitle').textContent = r.label;
+                if ($('welcomeBox')) $('welcomeBox').hidden = true;
+        document.querySelectorAll('.cat-item').forEach(el => el.classList.remove('active'));
+        li.classList.add('active');
+
         $('list').replaceChildren(...r.items.map(item => {
           const card = el('article', null, 'thread-card');
           card.append(el('h3', item.title), el('p', item.desc));
