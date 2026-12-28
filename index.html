@@ -283,8 +283,20 @@ function list(){
     b.append(el('span',n),el('span',user?String(posts.filter(p=>i===0||p.category===n).length):'','count'));
     b.setAttribute('aria-pressed',cat===i-1);b.onclick=()=>{cat=i-1;list()};li.append(b);return li}));
     $('listTitle').textContent=cat<0?'Tous les sujets':cats[cat];
-    if ($('rubriques')) {
-    $('rubriques').replaceChildren(...rubriques.map(r => {
+     const rubItems = [
+    { label: 'Séries', href: '#series', count: 0 },
+    { label: 'Outils OSINT', href: '#outils-osint', count: 0 }
+  ];
+  let rub = $('rubriques');
+  if (!rub && $('cats')) {
+    const title = el('h2', 'Rubriques', 'section-title');
+    title.style.marginTop = '24px';
+    rub = el('ul', null, 'cat-list');
+    rub.id = 'rubriques';
+    $('cats').after(title, rub);
+  }
+  if (rub) {
+    rub.replaceChildren(...rubItems.map(r => {
       const li = el('li', null, 'cat-item' + (location.hash === r.href ? ' active' : ''));
       const a = el('a');
       a.href = r.href;
@@ -293,6 +305,7 @@ function list(){
       return li;
     }));
   }
+
 
   if(!user){$('list').replaceChildren(el('p','Connectez-vous pour lire et publier des sujets.'));return}
 
