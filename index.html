@@ -89,7 +89,8 @@ Forum en ligne — surveillé toutes les 5 minutes
 <main>
 <section id="sujets">
 <label class="search-label" for="q">Rechercher</label><input class="search-input" id="q" type="search" placeholder="Ex. phishing, métadonnées">
-<div class="layout"><div><h2 class="section-title">Catégories</h2><ul class="cat-list" id="cats"></ul></div><div><h2 class="section-title" id="listTitle">Tous les sujets</h2><div class="thread-list" id="list"></div></div></div>
+<div class="layout"><div><h2 class="section-title">Catégories</h2><ul class="cat-list" id="cats"></ul<h2 class="section-title" style="margin-top:24px">Rubriques</h2><ul class="cat-list" id="rubriques"></ul>
+></div><div><h2 class="section-title" id="listTitle">Tous les sujets</h2><div class="thread-list" id="list"></div></div></div>
 </section>
 
 <section id="publier" hidden>
@@ -177,6 +178,12 @@ const linkParams=new URLSearchParams(location.hash.slice(1));
 const isRecovery=linkParams.get('type')==='recovery';
 const linkError=linkParams.get('error_code');
 const cats=['Entraide débutants','AppSec','Blue Team','CTI','GEOINT / IMINT','SOCMINT','OPSEC','Write-ups CTF'];
+const rubriques=[
+  {label:'Séries',href:'#series',count:0},
+  {label:'Outils OSINT',href:'#outils-osint',count:0}
+];
+
+
 const ready=SUPABASE_KEY.startsWith('sb_publishable_')&&window.supabase;
 const db=ready?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 let user=null,posts=[],cat=-1,loadId=0;
@@ -275,8 +282,9 @@ function list(){
     const b=el('button'),li=el('li',null,'cat-item'+(cat===i-1?' active':''));
     b.append(el('span',n),el('span',user?String(posts.filter(p=>i===0||p.category===n).length):'','count'));
     b.setAttribute('aria-pressed',cat===i-1);b.onclick=()=>{cat=i-1;list()};li.append(b);return li}));
-  $('listTitle').textContent=cat<0?'Tous les sujets':cats[cat];
-  if(!user){$('list').replaceChildren(el('p','Connectez-vous pour lire et publier des sujets.'));return}
+    $('listTitle').textContent=cat<0?'Tous les sujets':cats[cat];
+  $('rubriques').replaceChildren(...rubriques.map(r=>{const a=el('a'),li=el('li',null,'cat-item'+(location.hash===r.href?' active':''));a.href=r.href;a.append(el('span',r.label),el('span',String(r.count),'count'));li.append(a);return li;}));
+
   const found=posts.filter(p=>(cat<0||p.category===cats[cat])&&(p.title+p.content).toLowerCase().includes(q));
   // Les cartes sont conservées pour ne pas perdre une réponse en cours de saisie.
   $('list').replaceChildren(...found.map(p=>{if(!cards.has(p.id))cards.set(p.id,card(p));return cards.get(p.id)}));
