@@ -283,6 +283,22 @@ function list(){
     b.append(el('span',n),el('span',user?String(posts.filter(p=>i===0||p.category===n).length):'','count'));
     b.setAttribute('aria-pressed',cat===i-1);b.onclick=()=>{cat=i-1;list()};li.append(b);return li}));
     $('listTitle').textContent=cat<0?'Tous les sujets':cats[cat];
+    let welcome = $('welcomeBox');
+  if (!welcome && $('list')) {
+    welcome = el('article', null, 'thread-card');
+    welcome.id = 'welcomeBox';
+    welcome.style.marginBottom = '16px';
+    const cta = el('a', 'Créer un compte ou se connecter →');
+    cta.href = '#connexion';
+    welcome.append(
+      el('h3', 'Bienvenue sur DarkFiber'),
+      el('p', 'Forum d’entraide en cybersécurité défensive, OSINT et bonnes pratiques. Inscris-toi pour lire et publier des sujets.'),
+      cta
+    );
+    $('list').before(welcome);
+  }
+  if (welcome) welcome.hidden = !!user || cat >= 0;
+
            const seriesData = [
     {
       title: 'L’OMBRE NUMÉRIQUE — Épisode 1',
