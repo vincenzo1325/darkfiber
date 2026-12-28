@@ -283,16 +283,15 @@ function list(){
     b.append(el('span',n),el('span',user?String(posts.filter(p=>i===0||p.category===n).length):'','count'));
     b.setAttribute('aria-pressed',cat===i-1);b.onclick=()=>{cat=i-1;list()};li.append(b);return li}));
     $('listTitle').textContent=cat<0?'Tous les sujets':cats[cat];
-         const seriesData = [
+           const seriesData = [
     {
       title: 'Épisode 1 — Lire des logs SSH Cowrie',
       desc: 'Repérer les IP bruyantes et les commandes tapées.',
-          video: 'https://youtube-nocookie.com' + '/embed/' + 'j66WPtjjdjU',
-
-
-      url: ''
+      video: '',
+      url: 'https://youtube.com' + '/shorts/' + 'j66WPtjjdjU'
     }
   ];
+
   const osintData = [
     { title: 'Censys Search', desc: 'Vérifier les services exposés et l’ASN d’une IP.', video: '', url: 'https://censys.io' },
     { title: 'Shodan', desc: 'Explorer les appareils et ports ouverts sur Internet.', video: '', url: 'https://shodan.io' },
