@@ -283,9 +283,28 @@ function list(){
     b.append(el('span',n),el('span',user?String(posts.filter(p=>i===0||p.category===n).length):'','count'));
     b.setAttribute('aria-pressed',cat===i-1);b.onclick=()=>{cat=i-1;list()};li.append(b);return li}));
     $('listTitle').textContent=cat<0?'Tous les sujets':cats[cat];
-     const rubItems = [
-    { label: 'Séries', href: '#series', count: 0 },
-    { label: 'Outils OSINT', href: '#outils-osint', count: 0 }
+         const seriesData = [
+    {
+      title: 'Épisode 1 — Lire des logs SSH Cowrie',
+      desc: 'Repérer les IP bruyantes et les commandes tapées.',
+          video: 'https://youtube-nocookie.com' + '/embed/' + 'j66WPtjjdjU',
+
+
+      url: ''
+    }
+  ];
+  const osintData = [
+    { title: 'Censys Search', desc: 'Vérifier les services exposés et l’ASN d’une IP.', video: '', url: 'https://censys.io' },
+    { title: 'Shodan', desc: 'Explorer les appareils et ports ouverts sur Internet.', video: '', url: 'https://shodan.io' },
+    { title: 'VirusTotal', desc: 'Analyser un fichier, un hash, un domaine ou une URL.', video: '', url: 'https://virustotal.com' },
+        { title: 'crt.sh', desc: 'Lister les sous-domaines via les certificats TLS.', video: '', url: 'https://crt.sh' },
+    { title: 'AbuseIPDB', desc: 'Vérifier si une IP est signalée pour des attaques.', video: '', url: 'https://abuseipdb.com' },
+    { title: 'urlscan.io', desc: 'Analyser une page web suspecte sans l’ouvrir chez soi.', video: '', url: 'https://urlscan.io' }
+
+  ];
+  const rubItems = [
+    { key: 'series', label: 'Séries', items: seriesData },
+    { key: 'osint', label: 'Outils OSINT', items: osintData }
   ];
   let rub = $('rubriques');
   if (!rub && $('cats')) {
@@ -297,14 +316,36 @@ function list(){
   }
   if (rub) {
     rub.replaceChildren(...rubItems.map(r => {
-      const li = el('li', null, 'cat-item' + (location.hash === r.href ? ' active' : ''));
-      const a = el('a');
-      a.href = r.href;
-      a.append(el('span', r.label), el('span', String(r.count), 'count'));
-      li.append(a);
+      const b = el('button'), li = el('li', null, 'cat-item');
+      b.append(el('span', r.label), el('span', String(r.items.length), 'count'));
+      b.onclick = () => {
+        $('listTitle').textContent = r.label;
+        $('list').replaceChildren(...r.items.map(item => {
+          const card = el('article', null, 'thread-card');
+          card.append(el('h3', item.title), el('p', item.desc));
+          if (item.video) {
+            const frame = el('iframe');
+            frame.src = item.video;
+            frame.loading = 'lazy';
+            frame.allowFullscreen = true;
+            frame.style.cssText = 'width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin-top:10px;';
+            card.append(frame);
+          }
+          if (item.url) {
+            const link = el('a', 'Ouvrir l’outil →');
+            link.href = item.url;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            card.append(link);
+          }
+          return card;
+        }));
+      };
+      li.append(b);
       return li;
     }));
   }
+
 
 
   if(!user){$('list').replaceChildren(el('p','Connectez-vous pour lire et publier des sujets.'));return}
