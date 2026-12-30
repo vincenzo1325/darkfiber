@@ -89,6 +89,11 @@ Forum en ligne — surveillé toutes les 5 minutes
 <main>
 <section id="sujets">
 <label class="search-label" for="q">Rechercher</label><input class="search-input" id="q" type="search" placeholder="Ex. phishing, métadonnées">
+<form id="flagForm" class="thread-card" style="margin-top:16px" hidden>
+<label for="flagInput">🕵️ Défi badge : entrez votre flag</label><input id="flagInput" maxlength="80" placeholder="CTF{...}" autocomplete="off" required>
+<p><button class="main">Valider le flag</button></p>
+<p id="flagMsg" role="status"></p>
+</form>
 <div class="layout"><div><h2 class="section-title">Catégories</h2><ul class="cat-list" id="cats"></ul<h2 class="section-title" style="margin-top:24px">Rubriques</h2><ul class="cat-list" id="rubriques"></ul>
 ></div><div><h2 class="section-title" id="listTitle">Tous les sujets</h2><div class="thread-list" id="list"></div></div></div>
 </section>
@@ -186,7 +191,9 @@ const rubriques=[
 
 const ready=SUPABASE_KEY.startsWith('sb_publishable_')&&window.supabase;
 const db=ready?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
-let user=null,posts=[],cat=-1,loadId=0;
+let user=null,posts=[],cat=-1,loadId=0,solvers=new Set();
+const withBadge=(name,uid)=>solvers.has(uid)?name+' 🕵️':name;
+function showBadge(){$('who').textContent=user?withBadge(pseudo(),user.id):''}
 const isAdmin=()=>user?.app_metadata?.role==='admin';
 const pseudo=()=>String(user?.user_metadata?.pseudo??'').replace(/[\u0000-\u001F\u007F]/g,'').trim().slice(0,32)||'membre';
 const CTRL_TITLE=/[\u0000-\u001F\u007F]/;
@@ -231,10 +238,10 @@ function deleteButton(table,id,after){
 }
 
 async function loadComments(postId,box){
-  const {data,error}=await db.from('comments').select('id,author,content,created_at').eq('post_id',postId).order('created_at').limit(500);
+  const {data,error}=await db.from('comments').select('id,user_id,author,content,created_at').eq('post_id',postId).order('created_at').limit(500);
   if(error){box.replaceChildren(el('p','Impossible de charger les réponses.','warn'));return}
   box.replaceChildren(...data.map(c=>{
-    const d=el('div',null,'reply');d.append(el('p',c.author+', '+date(c.created_at),'thread-meta'));render(c.content,d);
+    const d=el('div',null,'reply');d.append(el('p',withBadge(c.author,c.user_id)+', '+date(c.created_at),'thread-meta'));render(c.content,d);
     if(isAdmin())d.append(deleteButton('comments',c.id,()=>loadComments(postId,box)));
     return d}));
   if(!data.length)box.append(el('p','Aucune réponse pour le moment.','thread-meta'));
@@ -242,7 +249,7 @@ async function loadComments(postId,box){
 
 function card(p){
   const d=el('article',null,'thread-card'),more=el('details'),replies=el('div');
-  d.append(el('h3',p.title,'thread-title'),el('p',p.category+', par '+p.author+', '+date(p.created_at),'thread-meta'));
+  d.append(el('h3',p.title,'thread-title'),el('p',p.category+', par '+withBadge(p.author,p.user_id)+', '+date(p.created_at),'thread-meta'));
   more.append(el('summary','Lire et répondre','thread-toggle'));render(p.content,more);
   const form=el('form'),label=el('label','Votre réponse'),text=el('textarea'),send=el('button','Répondre','main'),note=el('p',null,'warn');
   text.rows=3;text.required=true;text.maxLength=10000;label.append(text);form.append(label,send,note);
@@ -384,8 +391,11 @@ desc: 'Premier épisode de la série L’OMBRE NUMÉRIQUE.',
 
 async function loadPosts(){
   const id=++loadId;cards=new Map();
-  if(!user){posts=[];list();return}
-  const {data,error}=await db.from('posts').select('id,author,category,title,content,created_at').order('created_at',{ascending:false}).limit(200);
+  if(!user){posts=[];solvers=new Set();list();return}
+  const won=await db.from('solves').select('user_id').eq('challenge',1);
+  if(id!==loadId)return;
+  solvers=new Set((won.data||[]).map(r=>r.user_id));showBadge();
+  const {data,error}=await db.from('posts').select('id,user_id,author,category,title,content,created_at').order('created_at',{ascending:false}).limit(200);
   if(id!==loadId)return; // réponse périmée (déconnexion entre-temps)
   if(error){flash('Impossible de charger les sujets.');return}
   posts=data;list();
@@ -430,7 +440,8 @@ function setUser(next){
   user=next;
   $('inLink').hidden=$('upLink').hidden=!!user;
   $('out').hidden=!user;$('modLink').hidden=!isAdmin();
-  $('who').textContent=user?pseudo():'';
+  showBadge();$('flagForm').hidden=!user;
+  if(changed){$('flagInput').value='';$('flagMsg').textContent=''}
   if(changed){$('queue').replaceChildren();flash('');loadPosts()}
   if(user&&['#connexion','#inscription'].includes(location.hash))location.hash='sujets';
   route();
@@ -527,6 +538,15 @@ if(e.target.site_web&&e.target.site_web.value.trim()!=='')return;
   $('upPwd').value='';resetTurnstile('up');
   if(error)$('upMsg').textContent='Inscription impossible. Ce pseudo est peut-être déjà pris, ou le mot de passe trop faible.';
   else $('upMsg').textContent=data.session?'':'Vérifiez votre boîte e-mail pour confirmer votre inscription.';
+};
+
+$('flagForm').onsubmit=async e=>{
+  e.preventDefault();if(!db||!user)return;
+  const {data,error}=await db.rpc('submit_flag',{flag:$('flagInput').value.trim()});
+  if(error){$('flagMsg').textContent='Vérification impossible pour le moment.';return}
+  if(!data){$('flagMsg').textContent='Ce n’est pas le bon flag. Essayez encore.';return}
+  $('flagInput').value='';$('flagMsg').textContent='Bravo, vous avez gagné le badge 🕵️ !';
+  await loadPosts();
 };
 
 $('out').onclick=async()=>{const {error}=await db.auth.signOut({scope:'local'});if(error)flash('Déconnexion impossible.');else location.hash='connexion'};
