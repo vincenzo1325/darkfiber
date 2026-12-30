@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://*.jsdelivr.net https://*.cloudflare.com; style-src 'self' 'unsafe-inline' https://*.googleapis.com; font-src 'self' https://*.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.cloudflare.com; frame-src https://*.cloudflare.com; base-uri 'self'; object-src 'none';">
+
+<meta name="referrer" content="strict-origin-when-cross-origin">
+
+<title>DarkFiber, forum défense et OSINT</title><link rel="alternate" type="application/rss+xml" title="DARKFIBER — Flux RSS" href="feed.xml" />
+
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
+<style>
+:root{--ink:#0d1b2e;--muted:#566981;--line:#c3d3e4;--glass:rgba(255,255,255,.72);--blue:#0a67d8;--glow:#5fd0ff;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{background:#e8eef5}
+body{margin:0;min-height:100vh;color:var(--ink);font:1rem/1.6 'Exo 2',system-ui,sans-serif;background:radial-gradient(60rem 30rem at 80% -10%,#fff,transparent),linear-gradient(160deg,#f8fbfe,#dbe5f0)}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 20px 56px}
+.topbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;padding:12px 22px;background:var(--glass);border:1px solid #fff;border-radius:999px;box-shadow:0 10px 30px rgba(35,75,125,.14),inset 0 -2px 0 var(--glow)}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-size:1.25rem;font-weight:300;letter-spacing:.28em;text-transform:uppercase}
+.brand::before{content:"";width:18px;height:18px;border-radius:50%;border:3px solid var(--blue);background:#fff;box-shadow:0 0 12px 3px var(--glow)}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:.9rem}
+.nav a{color:var(--muted);text-decoration:none;padding:5px 13px;border-radius:999px}
+.nav a:hover{color:var(--blue);background:#fff}
+.nav a.active{color:#fff;background:var(--blue);box-shadow:0 0 14px var(--glow)}
+.notice{margin:16px 22px;font-size:.82rem;color:var(--muted)}
+a{color:var(--blue)}
+.search-label,label{display:block;margin:12px 0 6px;font-size:.85rem;color:var(--muted)}
+button,input,select,textarea{font:inherit;max-width:100%;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 16px}
+input,select,textarea{width:100%}
+.search-input{border-radius:999px;padding:14px 24px;box-shadow:inset 0 2px 8px rgba(35,75,125,.09)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(95,208,255,.45)}
+button{cursor:pointer;border-radius:999px}
+button:hover{border-color:var(--blue);box-shadow:0 0 12px rgba(95,208,255,.7)}
+button.main{color:#fff;border-color:var(--blue);background:linear-gradient(180deg,#1b80ee,#0755b8);font-weight:600}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.layout{display:grid;grid-template-columns:260px 1fr;gap:28px;margin-top:26px}
+.layout>div{min-width:0}
+h2,.section-title{margin:18px 0 14px;font-size:.95rem;font-weight:600;letter-spacing:.04em}
+.layout .section-title{margin-top:0}
+.cat-list{list-style:none;margin:0;padding:8px;background:var(--glass);border:1px solid #fff;border-radius:24px;box-shadow:0 10px 30px rgba(35,75,125,.12)}
+.cat-item{display:flex;border-radius:999px;color:var(--muted);font-size:.92rem}
+.cat-item:hover{background:#fff;color:var(--blue)}
+.cat-item.active{background:#fff;color:var(--blue);font-weight:600;box-shadow:inset 3px 0 0 var(--glow),0 2px 10px rgba(35,75,125,.12)}
+.cat-item button{display:flex;flex:1;justify-content:space-between;gap:8px;border:0;background:none;box-shadow:none;color:inherit;text-align:left;padding:8px 14px}
+.count{font-variant-numeric:tabular-nums}
+.thread-list{display:flex;flex-direction:column;gap:14px}
+.thread-card{padding:18px 24px;background:var(--glass);border:1px solid #fff;border-radius:24px;box-shadow:0 10px 30px rgba(35,75,125,.12);overflow-wrap:anywhere;transition:transform .2s,box-shadow .2s}
+.thread-list .thread-card:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(10,103,216,.2),inset 0 -3px 0 var(--glow)}
+.thread-title{margin:0 0 4px;font-size:1.08rem;font-weight:600}
+.thread-meta{margin:0 0 8px;font-size:.82rem;color:var(--muted)}
+.thread-toggle{color:var(--blue);cursor:pointer;font-weight:600;font-size:.88rem}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+pre{overflow-x:auto;background:#0d1b2e;color:#d5efff;padding:12px 16px;border-radius:14px}
+mark{background:#cdeeff;color:var(--ink);border-radius:4px}
+.danger{color:#a81f2d;border-color:#e3b7bc;font-size:.82rem;padding:5px 12px}
+.reply{border-top:1px solid var(--line);margin-top:12px;padding-top:8px}
+.warn{color:#a81f2d;font-weight:600}
+[hidden]{display:none!important}
+@media (max-width:760px){.layout,.two{grid-template-columns:minmax(0,1fr)}.topbar{border-radius:26px}}
+@media (prefers-reduced-motion:reduce){.thread-card{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar">
+<a class="brand" href="#sujets">DarkFiber</a>
+<nav class="nav">
+<a href="#sujets">Sujets</a>
+<a href="#publier">Publier</a>
+<a href="#moderation" id="modLink" hidden>Modération</a>
+<a href="#charte">Charte</a><a href="https://ctf-darkfiber.contact-alphaios.workers.dev/">CTF</a>
+<span style="display:inline-flex;align-items:center;gap:6px;background:#ffffff;border:1px solid #dbe7f5;border-radius:999px;padding:4px 12px;font-size:13px;color:#1c3d5a;">
+<span style="width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block;"></span>
+Forum en ligne — surveillé toutes les 5 minutes
+</span> 
+
+
+<a href="#connexion" id="inLink">Se connecter</a>
+<a href="#inscription" id="upLink">S’inscrire</a>
+<span id="who"></span>
+<button id="out" hidden>Se déconnecter</button>
+</nav>
+</header>
+<p class="notice">Forum d'entraide cybersécurité défensive, OSINT et bonnes pratiques.</p>
+<p id="flash" class="warn" role="status"></p>
+
+<main>
+<section id="sujets">
+<label class="search-label" for="q">Rechercher</label><input class="search-input" id="q" type="search" placeholder="Ex. phishing, métadonnées">
+<form id="flagForm" class="thread-card" style="margin-top:16px" hidden>
+<label for="flagInput">🕵️ Défi badge : entrez votre flag</label><input id="flagInput" maxlength="80" placeholder="CTF{...}" autocomplete="off" required>
+<p><button class="main">Valider le flag</button></p>
+<p id="flagMsg" role="status"></p>
+</form>
+<div class="layout"><div><h2 class="section-title">Catégories</h2><ul class="cat-list" id="cats"></ul<h2 class="section-title" style="margin-top:24px">Rubriques</h2><ul class="cat-list" id="rubriques"></ul>
+></div><div><h2 class="section-title" id="listTitle">Tous les sujets</h2><div class="thread-list" id="list"></div></div></div>
+</section>
+
+<section id="publier" hidden>
+<div class="two">
+<div>
+<h2>Nouveau message</h2>
+<label for="cat">Catégorie</label><select id="cat"></select>
+<label for="tpl">Modèle</label><select id="tpl"><option value="">Message libre</option><option value="w">Write-up CTF</option><option value="m">Méthodologie OSINT</option></select>
+<label for="title">Titre</label><input id="title" maxlength="200">
+<label for="body">Message (## pour un intertitre, ``` pour du code)</label><textarea id="body" rows="12" maxlength="10000"></textarea>
+<p><button class="main" id="send">Publier</button></p>
+<p id="msg" role="status"></p>
+</div>
+<div>
+<h2>Aperçu avant envoi</h2>
+<p id="pii" class="warn"></p>
+<div class="thread-card" id="preview"></div>
+</div>
+</div>
+</section>
+
+<section id="moderation" hidden><h2>Signalements</h2><div class="thread-list" id="queue"></div></section>
+
+<section id="connexion" hidden>
+<h2>Se connecter</h2>
+<form id="inForm">
+<label for="inMail">Adresse e-mail</label><input id="inMail" type="email" autocomplete="email" required>
+<label for="inPwd">Mot de passe</label><input id="inPwd" type="password" autocomplete="current-password" required>
+<p><button class="main">Se connecter</button> <a href="#inscription">Créer un compte</a></p>
+</form>
+<p id="inMsg" class="warn" role="status"></p>
+</section>
+
+<section id="inscription" hidden>
+<h2>Créer un compte</h2>
+<form id="upForm">
+<label for="upName">Pseudo (3 à 30 caractères, sans espace ni accent)</label><input id="upName" autocomplete="username" pattern="[A-Za-z0-9_\-]{3,30}" required>
+<label for="upMail">Adresse e-mail</label><input id="upMail" type="email" autocomplete="email" required>
+<label for="upPwd">Mot de passe (12 caractères minimum)</label><input id="upPwd" type="password" autocomplete="new-password" minlength="12" required>
+<p>En vous inscrivant, vous acceptez la <a href="#charte">charte et la politique de confidentialité</a>.</p>
+<p><button class="main">S’inscrire</button></p>
+</form>
+<p id="upMsg" class="warn" role="status"></p>
+</section>
+
+<section id="charte" hidden>
+<h2>Charte</h2>
+<ol>
+<li><b>Défensif et légal.</b> Aucun accès à un système sans autorisation explicite.</li>
+<li><b>Pas de doxxing.</b> Aucune donnée personnelle sur un tiers, même trouvée en source ouverte.</li>
+<li><b>Pas de données volées</b>, ni fichiers, ni extraits, ni liens pour les obtenir.</li>
+<li><b>Pas d’outil d’attaque prêt à l’emploi.</b></li>
+<li><b>Pas de harcèlement</b> ni d’enquête collective contre une personne.</li>
+<li><b>Sourcer et nuancer :</b> faits, hypothèses, niveau de confiance.</li>
+<li><b>Modération motivée</b> : vous pouvez contester une décision en écrivant à l’adresse de contact.</li>
+</ol>
+<h2>Mentions légales</h2>
+<p><b>Éditeur :</b> DarkFiber est un forum non professionnel géré par un particulier (pseudo RootGuard).<br>
+<b>Contact :</b> <a href="mailto:contact.darkfiber@proton.me">contact.darkfiber@proton.me</a><br>
+<b>Hébergeur du site :</b> GitHub Pages, GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.</p>
+<h2>Confidentialité</h2>
+<p><b>Données enregistrées :</b> adresse e-mail, pseudo, mot de passe (conservé sous forme hachée), sujets, réponses, signalements et journaux techniques des prestataires.</p>
+<p><b>Utilisation :</b> gérer votre compte, faire fonctionner le forum et le modérer. Les données ne sont pas vendues et le forum n’affiche pas de publicité.</p>
+<p><b>Visibilité :</b> les membres connectés voient votre pseudo et vos messages. Votre e-mail ne leur est pas affiché.</p>
+<p><b>Prestataires :</b> Supabase (comptes et base de données), Cloudflare (protection anti-bot Turnstile sur la connexion et l'inscription), Google (envoi des e-mails et polices d'écriture), GitHub (hébergement) et jsDelivr (bibliothèque JavaScript). Certains peuvent traiter des données hors de l'Union européenne.</p>
+
+<p><b>Durée :</b> les données du compte sont conservées tant qu’il existe, puis supprimées sur demande, sauf obligation légale de conservation.</p>
+<p><b>Stockage dans le navigateur :</b> il sert uniquement à vous garder connecté.</p>
+<p><b>Vos droits :</b> accès, rectification, effacement, limitation et opposition, en écrivant à l’adresse de contact. Vous pouvez aussi saisir la CNIL (cnil.fr).</p>
+</section>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
+<script>
+const SUPABASE_URL='https://xkyoegpdaasmbywapgjz.supabase.co';
+const SUPABASE_KEY='sb_publishable_o4FzK5Za8LBTJ3GFYM32Wg_C4zXnZFz'; // jamais de clé sb_secret_ ni service_role ici
+// Affichage uniquement. Le rôle vient de app_metadata, modifiable seulement côté serveur.
+// La vraie protection est la règle RLS en base (fonction public.is_admin).
+
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const flash=t=>{$('flash').textContent=t||''};
+// Paramètres du lien reçu par e-mail, lus avant que Supabase ne nettoie l'adresse.
+const linkParams=new URLSearchParams(location.hash.slice(1));
+const isRecovery=linkParams.get('type')==='recovery';
+const linkError=linkParams.get('error_code');
+const cats=['Entraide débutants','AppSec','Blue Team','CTI','GEOINT / IMINT','SOCMINT','OPSEC','Write-ups CTF'];
+const rubriques=[
+  {label:'Séries',href:'#series',count:0},
+  {label:'Outils OSINT',href:'#outils-osint',count:0}
+];
+
+
+const ready=SUPABASE_KEY.startsWith('sb_publishable_')&&window.supabase;
+const db=ready?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+let user=null,posts=[],cat=-1,loadId=0,solvers=new Set();
+const withBadge=(name,uid)=>solvers.has(uid)?name+' 🕵️':name;
+function showBadge(){$('who').textContent=user?withBadge(pseudo(),user.id):''}
+const isAdmin=()=>user?.app_metadata?.role==='admin';
+const pseudo=()=>String(user?.user_metadata?.pseudo??'').replace(/[\u0000-\u001F\u007F]/g,'').trim().slice(0,32)||'membre';
+const CTRL_TITLE=/[\u0000-\u001F\u007F]/;
+const CTRL_BODY=/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/; // tabulation et retours à la ligne autorisés
+const date=d=>new Date(d).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'});
+
+function defang(s){
+  return s.replace(/\b(h)tt(ps?):\/\/(?!(?:[\w-]+\.)*(?:cert\.ssi\.gouv\.fr|mitre\.org|owasp\.org)(?![\w.-]))/gi,'$1xx$2://')
+   .replace(/(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?!\.?\d)/g,m=>m.replaceAll('.','[.]'))
+   .replace(/\b(?:[a-z0-9-]+\.)+(?:com|net|org|fr|io|ru|cn|info|xyz|top|eu)\b(?![.-]\w)/gi,m=>['cert.ssi.gouv.fr','mitre.org','owasp.org'].some(d=>m===d||m.endsWith('.'+d))?m:m.replaceAll('.','[.]'));
+}
+const rules=[['adresse e-mail',/[\w.+-]+@[\w-]+(\.|\[\.\])[\w.\[\]-]+/],['numéro de téléphone',/(?:\+33[ .-]?|\b0)[1-9](?:[ .-]?\d{2}){4}\b/],['numéro de sécurité sociale',/\b[12] ?\d{2} ?\d{2} ?(?:\d{2}|2[AB]) ?\d{3} ?\d{3} ?\d{2}\b/],['IBAN',/\bFR\d{2}(?: ?[A-Z0-9]{4}){5} ?[A-Z0-9]{3}\b/i]];
+const detect=s=>rules.filter(r=>r[1].test(s)).map(r=>r[0]);
+const blocked=found=>'Publication bloquée, données personnelles détectées : '+found.join(', ')+'.';
+// Rendu uniquement par nœuds texte : aucun HTML saisi n'est interprété.
+function render(src,box){
+  src.split('```').forEach((part,i)=>{
+    if(i%2){box.append(el('pre',part.replace(/^\n/,'')));return}
+    part.split('\n').filter(l=>l.trim()).forEach(l=>{
+      if(l.startsWith('## ')){box.append(el('h3',l.slice(3)));return}
+      const p=el('p');
+      l.split(' ').forEach((word,j)=>{
+        if(j)p.append(' ');
+        const low=word.toLowerCase();
+        p.append(low.startsWith('hxxp://')||low.startsWith('hxxps://')||word.includes('[.]')?el('mark',word):word);
+      });
+      box.append(p);
+    });
+  });
+}
+
+function deleteButton(table,id,after){
+  const b=el('button','Supprimer','danger');
+  b.onclick=async()=>{
+    if(!confirm('Supprimer définitivement '+(table==='posts'?'ce sujet et ses réponses':'cette réponse')+' ?'))return;
+    b.disabled=true;
+    const {data,error}=await db.from(table).delete().eq('id',id).select('id');
+    if(error||!data.length){b.disabled=false;flash('Suppression refusée. Vérifiez les règles RLS.');return}
+    flash('');after();
+  };
+  return b;
+}
+
+async function loadComments(postId,box){
+  const {data,error}=await db.from('comments').select('id,user_id,author,content,created_at').eq('post_id',postId).order('created_at').limit(500);
+  if(error){box.replaceChildren(el('p','Impossible de charger les réponses.','warn'));return}
+  box.replaceChildren(...data.map(c=>{
+    const d=el('div',null,'reply');d.append(el('p',withBadge(c.author,c.user_id)+', '+date(c.created_at),'thread-meta'));render(c.content,d);
+    if(isAdmin())d.append(deleteButton('comments',c.id,()=>loadComments(postId,box)));
+    return d}));
+  if(!data.length)box.append(el('p','Aucune réponse pour le moment.','thread-meta'));
+}
+
+function card(p){
+  const d=el('article',null,'thread-card'),more=el('details'),replies=el('div');
+  d.append(el('h3',p.title,'thread-title'),el('p',p.category+', par '+withBadge(p.author,p.user_id)+', '+date(p.created_at),'thread-meta'));
+  more.append(el('summary','Lire et répondre','thread-toggle'));render(p.content,more);
+  const form=el('form'),label=el('label','Votre réponse'),text=el('textarea'),send=el('button','Répondre','main'),note=el('p',null,'warn');
+  text.rows=3;text.required=true;text.maxLength=10000;label.append(text);form.append(label,send,note);
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    const value=text.value.trim();
+    if(!value)return;
+    if(value.length>10000||CTRL_BODY.test(value)){note.textContent='Réponse invalide : 10 000 caractères maximum, sans caractères de contrôle.';return}
+    const found=detect(value);
+    if(found.length){note.textContent=blocked(found);return}
+    const content=defang(value);
+    if(content.length>20000){note.textContent='Réponse trop longue une fois les liens neutralisés.';return}
+    send.disabled=true;
+    const {error}=await db.from('comments').insert({post_id:p.id,user_id:user.id,author:pseudo(),content});
+    send.disabled=false;
+    if(error){note.textContent='Envoi impossible.';return}
+    text.value='';note.textContent='';loadComments(p.id,replies);
+  };
+  more.append(replies,form);
+  more.ontoggle=()=>{if(more.open)loadComments(p.id,replies)};
+  const report=el('button','Signaler');
+  report.onclick=async()=>{
+    report.disabled=true;
+    const {error}=await db.from('reports').insert({post_id:p.id,user_id:user.id});
+    if(error&&error.code!=='23505'){report.disabled=false;flash('Signalement impossible.');return}
+    report.textContent='Signalement envoyé';
+  };
+  more.append(report);
+  if(isAdmin())more.append(' ',deleteButton('posts',p.id,loadPosts));
+  d.append(more);return d;
+}
+
+let cards=new Map();
+function list(){
+  const q=$('q').value.toLowerCase();
+  $('cats').replaceChildren(...['Tous les sujets',...cats].map((n,i)=>{
+    const b=el('button'),li=el('li',null,'cat-item'+(cat===i-1?' active':''));
+    b.append(el('span',n),el('span',user?String(posts.filter(p=>i===0||p.category===n).length):'','count'));
+    b.setAttribute('aria-pressed',cat===i-1);b.onclick=()=>{cat=i-1;list()};li.append(b);return li}));
+    $('listTitle').textContent=cat<0?'Tous les sujets':cats[cat];
+    let welcome = $('welcomeBox');
+  if (!welcome && $('list')) {
+    welcome = el('article', null, 'thread-card');
+    welcome.id = 'welcomeBox';
+    welcome.style.marginBottom = '16px';
+    const cta = el('a', 'Créer un compte ou se connecter →');
+    cta.href = '#connexion';
+    welcome.append(
+      el('h3', 'Bienvenue sur DarkFiber'),
+      el('p', 'Forum d’entraide en cybersécurité défensive, OSINT et bonnes pratiques. Inscris-toi pour lire et publier des sujets.'),
+      cta
+    );
+    $('list').before(welcome);
+  }
+  if (welcome) welcome.hidden = !!user || cat >= 0;
+
+           const seriesData = [
+    {
+      title: 'L’OMBRE NUMÉRIQUE — Épisode 1',
+desc: 'Premier épisode de la série L’OMBRE NUMÉRIQUE.',
+
+
+      url: 'https://youtube.com' + '/shorts/' + 'j66WPtjjdjU'
+    }
+  ];
+
+  const osintData = [
+    { title: 'Censys Search', desc: 'Vérifier les services exposés et l’ASN d’une IP.', video: '', url: 'https://censys.io' },
+    { title: 'Shodan', desc: 'Explorer les appareils et ports ouverts sur Internet.', video: '', url: 'https://shodan.io' },
+    { title: 'VirusTotal', desc: 'Analyser un fichier, un hash, un domaine ou une URL.', video: '', url: 'https://virustotal.com' },
+        { title: 'crt.sh', desc: 'Lister les sous-domaines via les certificats TLS.', video: '', url: 'https://crt.sh' },
+    { title: 'AbuseIPDB', desc: 'Vérifier si une IP est signalée pour des attaques.', video: '', url: 'https://abuseipdb.com' },
+    { title: 'urlscan.io', desc: 'Analyser une page web suspecte sans l’ouvrir chez soi.', video: '', url: 'https://urlscan.io' }
+
+  ];
+  const rubItems = [
+    { key: 'series', label: 'Séries', items: seriesData },
+    { key: 'osint', label: 'Outils OSINT', items: osintData }
+  ];
+  let rub = $('rubriques');
+  if (!rub && $('cats')) {
+    const title = el('h2', 'Rubriques', 'section-title');
+    title.style.marginTop = '24px';
+    rub = el('ul', null, 'cat-list');
+    rub.id = 'rubriques';
+    $('cats').after(title, rub);
+  }
+  if (rub) {
+    rub.replaceChildren(...rubItems.map(r => {
+      const b = el('button'), li = el('li', null, 'cat-item');
+      b.append(el('span', r.label), el('span', String(r.items.length), 'count'));
+      b.onclick = () => {
+        $('listTitle').textContent = r.label;
+                        document.querySelectorAll('.cat-item').forEach(el => el.classList.remove('active'));
+        li.classList.add('active');
+        if (!user) {
+          if ($('welcomeBox')) $('welcomeBox').hidden = false;
+          $('list').replaceChildren(el('p', 'Inscris-toi ou connecte-toi pour accéder aux séries et aux outils OSINT.'));
+          return;
+        }
+        if ($('welcomeBox')) $('welcomeBox').hidden = true;
+
+
+        $('list').replaceChildren(...r.items.map(item => {
+          const card = el('article', null, 'thread-card');
+          card.append(el('h3', item.title), el('p', item.desc));
+          if (item.video) {
+            const frame = el('iframe');
+            frame.src = item.video;
+            frame.loading = 'lazy';
+            frame.allowFullscreen = true;
+            frame.style.cssText = 'width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin-top:10px;';
+            card.append(frame);
+          }
+          if (item.url) {
+            const link = el('a', 'Ouvrir l’outil →');
+            link.href = item.url;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            card.append(link);
+          }
+          return card;
+        }));
+      };
+      li.append(b);
+      return li;
+    }));
+  }
+
+
+
+  if(!user){$('list').replaceChildren(el('p','Connectez-vous pour lire et publier des sujets.'));return}
+
+  const found=posts.filter(p=>(cat<0||p.category===cats[cat])&&(p.title+p.content).toLowerCase().includes(q));
+  // Les cartes sont conservées pour ne pas perdre une réponse en cours de saisie.
+  $('list').replaceChildren(...found.map(p=>{if(!cards.has(p.id))cards.set(p.id,card(p));return cards.get(p.id)}));
+  if(!found.length)$('list').append(el('p','Aucun sujet ici. Ouvrez-en un depuis « Publier ».'));
+}
+
+async function loadPosts(){
+  const id=++loadId;cards=new Map();
+  if(!user){posts=[];solvers=new Set();list();return}
+  const won=await db.from('solves').select('user_id').eq('challenge',1);
+  if(id!==loadId)return;
+  solvers=new Set((won.data||[]).map(r=>r.user_id));showBadge();
+  const {data,error}=await db.from('posts').select('id,user_id,author,category,title,content,created_at').order('created_at',{ascending:false}).limit(200);
+  if(id!==loadId)return; // réponse périmée (déconnexion entre-temps)
+  if(error){flash('Impossible de charger les sujets.');return}
+  posts=data;list();
+}
+
+let modLoadId=0;
+async function loadReports(){
+  const id=++modLoadId;
+  $('queue').replaceChildren();
+  if(!isAdmin())return;
+  const {data,error}=await db.from('reports').select('id,created_at,posts(id,title,author,content)').order('created_at',{ascending:false}).limit(100);
+  if(id!==modLoadId||!isAdmin())return; // réponse périmée : ignorée
+  if(error){$('queue').append(el('p','Impossible de charger les signalements.','warn'));return}
+  $('queue').replaceChildren(...data.filter(r=>r.posts).map(r=>{
+    const d=el('article',null,'thread-card'),keep=el('button','Conserver le sujet');
+    d.append(el('h3',r.posts.title,'thread-title'),el('p','Par '+r.posts.author+', signalé le '+date(r.created_at),'thread-meta'));
+    render(r.posts.content,d);
+    keep.onclick=async()=>{const x=await db.from('reports').delete().eq('id',r.id);if(x.error)flash('Action refusée.');else loadReports()};
+    d.append(keep,' ',deleteButton('posts',r.posts.id,()=>{loadReports();loadPosts()}));
+    return d}));
+  if(!$('queue').children.length)$('queue').append(el('p','Rien à traiter.'));
+}
+
+function preview(){
+  const found=detect($('title').value+'\n'+$('body').value);
+  $('pii').textContent=found.length?blocked(found):'';
+  $('preview').replaceChildren(el('h3',defang($('title').value)||'Sans titre'));render(defang($('body').value),$('preview'));
+}
+
+function route(){
+  const hash=location.hash.slice(1);
+  let id=['publier','moderation','charte','connexion','inscription'].includes(hash)?hash:'sujets';
+  if(id==='publier'&&!user)id='connexion';
+  if(id==='moderation'&&!isAdmin())id=user?'sujets':'connexion';
+  document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==id);
+  document.querySelectorAll('nav a').forEach(a=>{const on=a.hash==='#'+id;a.classList.toggle('active',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+  if(id==='moderation')loadReports();
+}
+
+function setUser(next){
+  const changed=(next?.id||null)!==(user?.id||null);
+  user=next;
+  $('inLink').hidden=$('upLink').hidden=!!user;
+  $('out').hidden=!user;$('modLink').hidden=!isAdmin();
+  showBadge();$('flagForm').hidden=!user;
+  if(changed){$('flagInput').value='';$('flagMsg').textContent=''}
+  if(changed){$('queue').replaceChildren();flash('');loadPosts()}
+  if(user&&['#connexion','#inscription'].includes(location.hash))location.hash='sujets';
+  route();
+}
+
+const tpls={w:'## Épreuve (terminée)\n\n## Démarche\n\n## Ce que cela apprend au défenseur\n\n## Remédiation\n',m:'## Question posée\n\n## Sources consultées\n\n## Vérification\n\n## Niveau de confiance\n\n## Limites éthiques\n'};
+$('tpl').onchange=e=>{const b=$('body');if(e.target.value)b.value=(b.value?b.value+'\n':'')+tpls[e.target.value];preview()};
+$('title').oninput=$('body').oninput=preview;
+$('q').oninput=list;
+cats.forEach(n=>$('cat').add(new Option(n,n)));
+
+$('send').onclick=async()=>{
+  if(!user)return;
+  const t=$('title').value.trim(),b=$('body').value.trim(),c=$('cat').value;
+  const say=m=>{$('msg').textContent=m};
+  if(!cats.includes(c)){say('Choisissez une catégorie valide.');return}
+  if(t.length<8||t.length>200){say('Le titre doit contenir de 8 à 200 caractères.');return}
+  if(b.length<1||b.length>10000){say('Le message doit contenir de 1 à 10 000 caractères.');return}
+  if(CTRL_TITLE.test(t)||CTRL_BODY.test(b)){say('Les caractères de contrôle sont interdits.');return}
+  const found=detect(t+'\n'+b);
+  if(found.length){say(blocked(found));return}
+  const title=defang(t),content=defang(b);
+  if(title.length>200){say('Le titre est trop long une fois les liens neutralisés.');return}
+  $('send').disabled=true;
+  const {error}=await db.from('posts').insert({user_id:user.id,author:pseudo(),category:c,title,content});
+  $('send').disabled=false;
+  if(error){say('Publication impossible.');return}
+  $('title').value=$('body').value=$('tpl').value='';say('');preview();
+  await loadPosts();location.hash='sujets';
+};
+
+const TURNSTILE_SITE_KEY='0x4AAAAAAG-iWXLrhvmQq9yJ';
+const tsState={in:{token:'',id:null,box:null},up:{token:'',id:null,box:null}};
+function mountTurnstile(kind,formId){
+  const form=$(formId);if(!form)return;
+  if(tsState[kind].box&&form.contains(tsState[kind].box))return;
+  tsState[kind].token='';tsState[kind].id=null;
+  const box=el('div','');box.style.margin='10px 0';
+  tsState[kind].box=box;
+  const btn=form.querySelector('button[type="submit"],button.main');
+  if(btn&&btn.parentNode)btn.parentNode.insertBefore(box,btn);else form.append(box);
+
+  const draw=()=>{
+    if(!window.turnstile){setTimeout(draw,250);return;}
+    if(!box.isConnected||tsState[kind].id!==null)return;
+    tsState[kind].id=window.turnstile.render(box,{
+      sitekey:TURNSTILE_SITE_KEY,
+      callback:t=>{tsState[kind].token=t;},
+      'expired-callback':()=>{tsState[kind].token='';},
+      'error-callback':()=>{tsState[kind].token='';}
+    });
+  };
+  draw();
+}
+function resetTurnstile(kind){
+  tsState[kind].token='';
+  if(window.turnstile&&tsState[kind].id!==null)window.turnstile.reset(tsState[kind].id);
+}
+setInterval(()=>{mountTurnstile('in','inForm');mountTurnstile('up','upForm');},400);
+function attachHoneypot(formId){
+  const form=$(formId);
+  if(!form||form.querySelector('input[name="site_web"]'))return;
+  const hp=document.createElement('input');
+  hp.type='text';
+  hp.name='site_web';
+  hp.tabIndex=-1;
+  hp.autocomplete='off';
+  hp.setAttribute('aria-hidden','true');
+  hp.style.cssText='position:absolute;left:-9999px;width:1px;height:1px;opacity:0;';
+  form.appendChild(hp);
+}
+setInterval(()=>{attachHoneypot('inForm');attachHoneypot('upForm');},400);
+
+$('inForm').onsubmit=async e=>{
+  e.preventDefault();if(!db)return;
+  if(e.target.site_web&&e.target.site_web.value.trim()!=='')return;
+  const captchaToken=tsState.in.token;
+  if(!captchaToken){$('inMsg').textContent='Validez la vérification anti-bot juste au-dessus.';return;}
+
+  const {error}=await db.auth.signInWithPassword({email:$('inMail').value.trim(),password:$('inPwd').value,options:{captchaToken}});
+  $('inPwd').value='';resetTurnstile('in');
+  $('inMsg').textContent=error?'Connexion impossible. Vérifiez vos identifiants et confirmez votre e-mail.':'';
+};
+$('upForm').onsubmit=async e=>{
+  e.preventDefault();if(!db)return;
+if(e.target.site_web&&e.target.site_web.value.trim()!=='')return;
+
+
+  const captchaToken=tsState.up.token;
+  if(!captchaToken){$('upMsg').textContent='Validez la vérification anti-bot juste au-dessus.';return;}
+  const options={data:{pseudo:$('upName').value.trim()},captchaToken};
+  if(location.protocol.startsWith('http'))options.emailRedirectTo=location.origin+location.pathname;
+  const {data,error}=await db.auth.signUp({email:$('upMail').value.trim(),password:$('upPwd').value,options});
+  $('upPwd').value='';resetTurnstile('up');
+  if(error)$('upMsg').textContent='Inscription impossible. Ce pseudo est peut-être déjà pris, ou le mot de passe trop faible.';
+  else $('upMsg').textContent=data.session?'':'Vérifiez votre boîte e-mail pour confirmer votre inscription.';
+};
+
+$('flagForm').onsubmit=async e=>{
+  e.preventDefault();if(!db||!user)return;
+  const {data,error}=await db.rpc('submit_flag',{flag:$('flagInput').value.trim()});
+  if(error){$('flagMsg').textContent='Vérification impossible pour le moment.';return}
+  if(!data){$('flagMsg').textContent='Ce n’est pas le bon flag. Essayez encore.';return}
+  $('flagInput').value='';$('flagMsg').textContent='Bravo, vous avez gagné le badge 🕵️ !';
+  await loadPosts();
+};
+
+$('out').onclick=async()=>{const {error}=await db.auth.signOut({scope:'local'});if(error)flash('Déconnexion impossible.');else location.hash='connexion'};
+
+function addForgotButton(){
+  const forgot=el('button','Mot de passe oublié ?');
+  forgot.type='button';
+  forgot.onclick=async()=>{
+    const email=$('inMail').value.trim();
+    if(!email||!$('inMail').checkValidity()){$('inMsg').textContent='Écrivez votre adresse e-mail ci-dessus, puis cliquez à nouveau.';return}
+    forgot.disabled=true;
+    const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+    $('inMsg').textContent=error?'Envoi impossible pour le moment. Réessayez plus tard.':'Si un compte existe pour cette adresse, un e-mail vient d’être envoyé.';
+    setTimeout(()=>{forgot.disabled=false},60000);
+  };
+  $('inForm').append(forgot);
+}
+
+let recoveryFormShown=false;
+function askNewPassword(){
+  if(recoveryFormShown)return;
+  recoveryFormShown=true;
+  const form=el('form',null,'thread-card'),input=el('input'),note=el('p',null,'warn');
+  input.type='password';input.minLength=12;input.required=true;input.autocomplete='new-password';
+  const label=el('label','Nouveau mot de passe (12 caractères minimum)');label.append(input);
+  form.append(el('h2','Choisir un nouveau mot de passe'),label,el('button','Enregistrer','main'),note);
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    const {error}=await db.auth.updateUser({ password: input.value });
+    if(error){note.textContent='Modification impossible. Essayez un mot de passe différent ou redemandez un lien.';return}
+    await db.auth.signOut({ scope: 'others' });
+    form.remove();recoveryFormShown=false;
+    flash('Votre mot de passe a été modifié.');location.hash='sujets';
+  };
+  document.querySelector('main').before(form);
+}
+
+addEventListener('hashchange',route);
+list();preview();route();
+if(db){
+  addForgotButton();
+  // setTimeout : ne pas appeler Supabase à l'intérieur même de ce rappel.
+  db.auth.onAuthStateChange((event,session)=>setTimeout(()=>{
+    setUser(session?.user||null);
+    if(event==='PASSWORD_RECOVERY')askNewPassword();
+  },0));
+  if(isRecovery)db.auth.getSession().then(({data})=>{if(data.session)askNewPassword()});
+  if(linkError)flash('Ce lien est expiré ou déjà utilisé. Demandez-en un nouveau.');
+}else flash(window.supabase?'Configuration incomplète : collez votre clé publishable dans le fichier.':'La bibliothèque Supabase n’a pas pu être chargée.');
+async function stripExifAndCompress(file){
+  const allowed=['image/jpeg','image/png','image/webp'];
+  if(!allowed.includes(file.type))throw new Error('Format refusé (JPG, PNG ou WebP uniquement).');
+  const bmp=await createImageBitmap(file);
+  const maxW=1600;
+  const scale=bmp.width>maxW?maxW/bmp.width:1;
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.round(bmp.width*scale);
+  canvas.height=Math.round(bmp.height*scale);
+  canvas.getContext('2d').drawImage(bmp,0,0,canvas.width,canvas.height);
+  bmp.close();
+  const blob=await new Promise(res=>canvas.toBlob(res,'image/webp',0.85));
+  if(!blob||blob.size>2097152)throw new Error('Image trop lourde après compression (max 2 Mo).');
+  return blob;
+}
+
+function attachPhotoDropzones(){
+  document.querySelectorAll('textarea').forEach(ta=>{
+    if(ta.dataset.photoReady)return;
+    ta.dataset.photoReady='1';
+    const zone=document.createElement('div');
+    zone.textContent='Glisser une photo ici ou cliquer (JPG, PNG, WebP — EXIF supprimés)';
+    zone.style.cssText='margin:6px 0;padding:10px;border:1px dashed #8a99ad;border-radius:8px;font-size:.85rem;cursor:pointer;text-align:center;';
+    const picker=document.createElement('input');
+    picker.type='file';
+    picker.accept='image/jpeg,image/png,image/webp';
+    picker.style.display='none';
+
+    const handleFile=async file=>{
+      if(!file)return;
+      if(!db||!user){flash('Connectez-vous pour ajouter une photo.');return;}
+      zone.textContent='Nettoyage EXIF et envoi...';
+      try{
+        const cleanBlob=await stripExifAndCompress(file);
+        const path=user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.webp';
+        const {error}=await db.storage.from('forum-images').upload(path,cleanBlob,{contentType:'image/webp',upsert:false});
+        if(error)throw error;
+        const {data}=db.storage.from('forum-images').getPublicUrl(path);
+        const sep=ta.value&&!ta.value.endsWith('\n')?'\n':'';
+        ta.value+=sep+'!('+data.publicUrl+')\n';
+        flash('Photo ajoutée sans métadonnées EXIF.');
+      }catch(err){
+        flash(err.message||'Envoi de la photo impossible.');
+      }finally{
+        zone.textContent='Glisser une photo ici ou cliquer (JPG, PNG, WebP — EXIF supprimés)';
+        picker.value='';
+      }
+    };
+
+    zone.onclick=()=>picker.click();
+    picker.onchange=()=>handleFile(picker.files[0]);
+    zone.ondragover=e=>{e.preventDefault();zone.style.borderColor='#0a67d8';};
+    zone.ondragleave=()=>{zone.style.borderColor='#8a99ad';};
+    zone.ondrop=e=>{
+      e.preventDefault();
+      zone.style.borderColor='#8a99ad';
+      handleFile(e.dataTransfer.files[0]);
+    };
+    ta.parentNode.insertBefore(zone,ta.nextSibling);
+    ta.parentNode.insertBefore(picker,zone.nextSibling);
+  });
+}
+setInterval(attachPhotoDropzones,600);
+function renderForumImages(){
+      const prefix='https://'+'xkyoegpdaasmbywapgjz'+'.supabase.co/storage/v1/object/public/forum-images/';
+
+
+  const re=/!\s*\((h(?:tt|xx)ps:\/\/[^\s)]+)\)/g;
+
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  const nodes=[];
+  let n;
+  while((n=walker.nextNode())){
+    if(!n.nodeValue||!n.nodeValue.includes('forum-images/'))continue;
+
+    const tag=n.parentElement&&n.parentElement.tagName;
+    if(tag==='TEXTAREA'||tag==='INPUT'||tag==='SCRIPT'||tag==='STYLE')continue;
+    nodes.push(n);
+  }
+  nodes.forEach(node=>{
+    const text=node.nodeValue;
+    re.lastIndex=0;
+    if(!re.test(text))return;
+    re.lastIndex=0;
+    const frag=document.createDocumentFragment();
+    let last=0,m;
+    while((m=re.exec(text))!==null){
+            const url=m[1].replace(/^hxxps:\/\//,'https://');
+
+      
+      if(url.startsWith(prefix)){
+        const img=document.createElement('img');
+        img.src=url;
+        img.alt='Photo partagée sur DarkFiber';
+        img.loading='lazy';
+        img.style.cssText='display:block;max-width:100%;height:auto;margin:8px 0;border-radius:8px;';
+        frag.append(img);
+      }else{
+        frag.append(m[0]);
+      }
+      last=re.lastIndex;
+    }
+    if(last<text.length)frag.append(text.slice(last));
+    node.parentNode.replaceChild(frag,node);
+  });
+}
+setInterval(renderForumImages,600);
+</script>
+
+</body>
+</html>
