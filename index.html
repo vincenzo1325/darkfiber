@@ -66,8 +66,7 @@ mark{background:#cdeeff;color:var(--ink);border-radius:4px}
 .thread-card{animation:rise .45s ease-out backwards}
 .brand::before{animation:pulse 2.4s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.badge,.thread-card,.brand::before{animation:none}}
-[hidden]{display:none!important}
-@media (max-width:760px){.layout,.two{grid-template-columns:minmax(0,1fr)}.topbar{border-radius:26px}}
+[hidden]{display:none!important} @media (min-width:761px){.topbar{position:relative}.topbar .nav{width:100%}#out{position:absolute;top:14px;right:24px;padding:6px 16px}#who{position:absolute;top:20px;right:190px}}@media (max-width:760px){.layout,.two{grid-template-columns:minmax(0,1fr)}.topbar{border-radius:26px}}
 @media (prefers-reduced-motion:reduce){.thread-card{transition:none}}
 </style>
 </head>
