@@ -793,6 +793,13 @@ setInterval(renderForumImages,600);
   new MutationObserver(charger).observe(document.getElementById('flagMsg'),{childList:true});
   charger();
 })();
-</script>
+</script><style>
+#flagForm{max-width:none;gap:12px;padding:14px 22px;border-radius:44px;background:var(--glass);border:1px solid #fff;box-shadow:0 10px 30px rgba(35,75,125,.14),inset 0 -2px 0 var(--glow)}
+#flagForm>label{flex:0 0 auto}
+#flagForm>input{flex:1 1 220px;width:auto;border-radius:999px;padding:8px 18px}
+#flagForm ol{left:auto;right:0}
+#duel div{flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:8px 20px;border-radius:999px}
+#duel strong{font-size:1.1rem}
+</style>
 </body>
 </html>
