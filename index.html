@@ -730,6 +730,15 @@ setInterval(renderForumImages,600);
     liste.replaceChildren(...lignes);
   };
 })();
-</script>
+</script><style>
+#flagForm details{margin-top:18px}
+#flagForm summary{display:inline-block;list-style:none;cursor:pointer;padding:8px 20px;border-radius:999px;border:1px solid var(--blue);color:var(--blue);font-weight:600;box-shadow:0 0 10px var(--glow)}
+#flagForm summary::-webkit-details-marker{display:none}
+#flagForm ol{list-style:none;padding:0;margin:14px 0 0;counter-reset:rang}
+#flagForm li{counter-increment:rang;display:flex;align-items:center;gap:14px;margin-bottom:8px;padding:12px 18px;border-radius:14px;border:1px solid var(--line);background:#fff;font:600 .9rem ui-monospace,Menlo,monospace}
+#flagForm li::before{content:"#" counter(rang);font-size:1.3rem;color:var(--blue);min-width:42px}
+#flagForm li:first-child{background:linear-gradient(90deg,#04132b,#0755b8);color:#fff;border-color:var(--glow);box-shadow:0 0 16px var(--glow)}
+#flagForm li:first-child::before{color:var(--glow)}
+</style>
 </body>
 </html>
