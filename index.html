@@ -739,6 +739,15 @@ setInterval(renderForumImages,600);
 #flagForm li::before{content:"#" counter(rang);font-size:1.3rem;color:var(--blue);min-width:42px}
 #flagForm li:first-child{background:linear-gradient(90deg,#04132b,#0755b8);color:#fff;border-color:var(--glow);box-shadow:0 0 16px var(--glow)}
 #flagForm li:first-child::before{color:var(--glow)}
+</style><style>
+#flagForm{display:flex;flex-wrap:wrap;align-items:center;gap:10px;max-width:560px;padding:16px 20px;position:relative;z-index:5}
+#flagForm>label,#flagForm>input{flex:0 0 100%;margin:0}
+#flagForm>p{margin:0}
+#flagForm button.main,#flagForm summary{padding:7px 18px;font-size:.9rem}
+#flagForm #flagMsg{order:3;flex-basis:100%}
+#flagForm #flagMsg:empty{display:none}
+#flagForm details{margin:0;position:relative}
+#flagForm ol{position:absolute;top:100%;left:0;width:min(440px,75vw);z-index:20}
 </style>
 </body>
 </html>
