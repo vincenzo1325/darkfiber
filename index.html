@@ -748,6 +748,51 @@ setInterval(renderForumImages,600);
 #flagForm #flagMsg:empty{display:none}
 #flagForm details{margin:0;position:relative}
 #flagForm ol{position:absolute;top:100%;left:0;width:min(440px,75vw);z-index:20}
+</style><style>
+#duel{order:4;flex-basis:100%;display:flex;gap:10px}
+#duel:empty{display:none}
+#duel div{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px;border-radius:14px;color:#fff}
+#duel .blue{background:linear-gradient(135deg,#04132b,#0a67d8)}
+#duel .red{background:linear-gradient(135deg,#2b0409,#c4202f)}
+#duel strong{font:700 1.5rem ui-monospace,Menlo,monospace}
+#duel span{font-size:.8rem}
+#duel .mien{box-shadow:0 0 16px var(--glow);outline:2px solid var(--glow)}
+#duel button{border:1px solid #fff;background:#fff;color:#04132b;border-radius:999px;padding:4px 16px;font-weight:600;cursor:pointer}
 </style>
+<script>
+(()=>{
+  const form=document.getElementById('flagForm'),duel=document.createElement('div');
+  duel.id='duel';
+  form.append(duel);
+  const noms={blue:'🔵 Blue Team',red:'🔴 Red Team'};
+  const creer=(tag,texte,cls)=>{const e=document.createElement(tag);e.textContent=texte;if(cls)e.className=cls;return e};
+  async function charger(){
+    if(!db||form.hidden){duel.replaceChildren();return}
+    const {data,error}=await db.rpc('score_camps');
+    if(error){duel.replaceChildren();return}
+    const mien=data.find(r=>r.mon_camp);
+    const cartes=['blue','red'].map(c=>{
+      const r=data.find(x=>x.camp===c)||{points:0,membres:0};
+      const carte=creer('div','',c+(mien&&mien.camp===c?' mien':''));
+      carte.append(creer('b',noms[c]),creer('strong',r.points+' pts'),creer('span',r.membres+' membre(s)'));
+      if(!mien){
+        const bouton=creer('button','Rejoindre');
+        bouton.type='button';
+        bouton.onclick=async()=>{
+          if(!confirm('Rejoindre '+noms[c]+' ? Ce choix est définitif.'))return;
+          await db.rpc('choisir_camp',{choix:c});
+          charger();
+        };
+        carte.append(bouton);
+      }
+      return carte;
+    });
+    duel.replaceChildren(...cartes);
+  }
+  new MutationObserver(charger).observe(form,{attributes:true,attributeFilter:['hidden']});
+  new MutationObserver(charger).observe(document.getElementById('flagMsg'),{childList:true});
+  charger();
+})();
+</script>
 </body>
 </html>
