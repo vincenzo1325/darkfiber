@@ -716,6 +716,20 @@ function renderForumImages(){
 }
 setInterval(renderForumImages,600);
 </script>
-
+<script>
+(()=>{
+  const box=document.createElement('details'),titre=document.createElement('summary'),liste=document.createElement('ol');
+  titre.textContent='🏆 Classement';
+  box.append(titre,liste);
+  document.getElementById('flagForm').append(box);
+  box.ontoggle=async()=>{
+    if(!box.open||!db)return;
+    const {data,error}=await db.rpc('classement');
+    const lignes=(data||[]).map(r=>{const li=document.createElement('li');li.textContent=r.pseudo+' : '+r.badges+' badge(s), le '+new Date(r.dernier).toLocaleDateString('fr-FR');return li});
+    if(error||!lignes.length){const li=document.createElement('li');li.textContent=error?'Classement indisponible pour le moment.':'Aucun badge gagné pour le moment.';lignes.splice(0,lignes.length,li)}
+    liste.replaceChildren(...lignes);
+  };
+})();
+</script>
 </body>
 </html>
