@@ -58,7 +58,7 @@ mark{background:#cdeeff;color:var(--ink);border-radius:4px}
 .reply{border-top:1px solid var(--line);margin-top:12px;padding-top:8px}
 .warn{color:#a81f2d;font-weight:600}
 .badge{display:inline-block;margin-left:6px;padding:1px 9px;border-radius:999px;font:700 .68rem/1.6 ui-monospace,Menlo,monospace;letter-spacing:.08em;white-space:nowrap;animation:pulse 2.4s ease-in-out infinite}
-.badge-1{color:#0755b8;background:#fff;border:1px solid var(--blue)}
+.badge-root{color:#fff;background:#04132b;border:1px solid var(--glow)}.badge-1{color:#0755b8;background:#fff;border:1px solid var(--blue)}
 .badge-2{color:#fff;background:linear-gradient(90deg,#0755b8,#1b80ee);border:1px solid #0755b8}
 .badge-3{color:#06385f;background:linear-gradient(90deg,#d8f3ff,#8fdcff);border:1px solid var(--glow)}
 @keyframes pulse{50%{box-shadow:0 0 10px 2px var(--glow)}}
@@ -201,7 +201,7 @@ const ready=SUPABASE_KEY.startsWith('sb_publishable_')&&window.supabase;
 const db=ready?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 let user=null,posts=[],cat=-1,loadId=0,solvers=new Map();
 const BADGES={1:'>_GHOST',2:'PHISH_HUNTER',3:'0xCIPHER'};
-const badges=uid=>[...(solvers.get(uid)||[])].sort().filter(n=>BADGES[n]).map(n=>el('span',BADGES[n],'badge badge-'+n));
+const badges=uid=>[...(solvers.get(uid)||[])].sort().filter(n=>BADGES[n]).map(n=>el('span',BADGES[n],'badge badge-'+n)).concat([1,2,3].every(n=>solvers.get(uid)?.has(n))?[el('span','ROOT','badge badge-root')]:[]);
 const meta=(before,uid,after)=>{const p=el('p',null,'thread-meta');p.append(before,...badges(uid),after);return p};
 function showBadge(){$('who').replaceChildren(...(user?[pseudo(),...badges(user.id)]:[]))}
 const isAdmin=()=>user?.app_metadata?.role==='admin';
