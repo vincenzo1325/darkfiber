@@ -1,21 +1,9 @@
-# Security Policy
+# Politique de sécurité
 
-## Supported Versions
+Seule la version en ligne de DarkFiber est maintenue.
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+## Signaler une faille
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
-
-## Reporting a Vulnerability
-
-Use this section to tell people how to report a vulnerability.
-
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+Utilisez le bouton « Report a vulnerability » dans l'onglet Security de ce dépôt.
+Ne publiez pas la faille en public et n'accédez pas aux données des autres membres.
+Les tests qui surchargent ou endommagent le service ne sont pas autorisés.
