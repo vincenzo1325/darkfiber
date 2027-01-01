@@ -800,6 +800,17 @@ setInterval(renderForumImages,600);
 #flagForm ol{left:auto;right:0}
 #duel div{flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:8px 20px;border-radius:999px}
 #duel strong{font-size:1.1rem}
+</style><style>
+#flagForm summary,#duel div{font:700 .75rem/1.6 ui-monospace,Menlo,monospace;letter-spacing:.08em;border-radius:999px;background:#fff;animation:pulse 2.4s ease-in-out infinite}
+#flagForm summary{padding:5px 14px;color:#0755b8;border:1px solid var(--blue);box-shadow:none}
+#duel{justify-content:flex-start;flex-wrap:wrap}
+#duel div{flex:0 0 auto;padding:3px 14px;gap:12px;justify-content:flex-start}
+#duel .blue{background:#fff;color:#0755b8;border:1px solid var(--blue)}
+#duel .red{background:#fff;color:#b11c2b;border:1px solid #c4202f}
+#duel .mien{outline:none;background:#e8f7ff}
+#duel strong,#duel span{font-size:.75rem}
+#duel button{font:inherit;padding:0 10px;color:inherit;border:1px solid currentColor}
+@media (prefers-reduced-motion:reduce){#flagForm summary,#duel div{animation:none}}
 </style>
 </body>
 </html>
