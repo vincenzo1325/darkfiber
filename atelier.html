@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'">
+<title>Atelier Red, DarkFiber</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:.95rem/1.55 system-ui,sans-serif;color:#1d0d10;background:#fbf4f5}
+header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:16px 24px;background:#fff;border-bottom:3px solid #c4202f}
+h1{font-size:1.15rem;margin:0}h2{font-size:1rem;margin:0 0 10px;color:#a81f2d}a{color:#a81f2d}
+main{max-width:860px;margin:auto;padding:20px 16px;display:grid;gap:16px}
+section{background:#fff;border:1px solid #efd3d6;border-radius:12px;padding:18px}
+label{display:block;margin-bottom:4px}
+textarea,input{width:100%;padding:10px 12px;border:1px solid #d9bcc0;border-radius:8px;font:.85rem ui-monospace,Menlo,monospace}
+button{font:600 .8rem ui-monospace,Menlo,monospace;color:#b11c2b;background:#fff;border:1px solid #c4202f;border-radius:999px;padding:6px 16px;margin:10px 6px 0 0;cursor:pointer}
+:focus-visible{outline:3px solid #ff8a95;outline-offset:2px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;color:#b11c2b;font-weight:700;border:1px solid #c4202f;border-radius:14px;padding:5px 14px;min-height:32px;animation:clignote 1.6s ease-in-out infinite}
+pre.neuf{animation:arrive .5s ease-out,clignote 1.6s .5s ease-in-out infinite}
+@keyframes clignote{50%{box-shadow:0 0 8px 1px rgba(196,32,47,.4);border-color:#ff6b7a}}
+@keyframes arrive{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){pre,pre.neuf{animation:none}}
+</style></head><body>
+<header><h1>Atelier Red</h1><span>Analyse locale, rien n’est envoyé. <a href="./">Retour au forum</a></span></header>
+<main>
+<section><h2>Décodeur</h2>
+<label for="code">Texte à décoder</label><textarea id="code" rows="3" maxlength="5000"></textarea>
+<button data-m="b64">Base64</button><button data-m="rot">ROT13</button><button data-m="cesar">César (tous les décalages)</button><button data-m="hex">Hexadécimal</button>
+<pre id="out1" role="status"></pre></section>
+<section><h2>Testeur de mot de passe</h2>
+<label for="mdp">Mot de passe inventé (jamais un vrai)</label><input id="mdp" autocomplete="off" maxlength="100" placeholder="Exemple : Pixel2019">
+<pre id="out2" role="status"></pre></section>
+<section><h2>Loupe de lien</h2>
+<label for="lien">Adresse suspecte (elle ne sera pas ouverte)</label><input id="lien" autocomplete="off" maxlength="2000" placeholder="banque-secure-login.example/verif?ref=abc">
+<pre id="out3" role="status"></pre></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const utf8=bytes=>new TextDecoder('utf-8',{fatal:true}).decode(new Uint8Array(bytes));
+const decale=(t,n)=>t.replace(/[a-z]/gi,c=>{const a=c<='Z'?65:97;return String.fromCharCode((c.charCodeAt(0)-a+n)%26+a)});
+const outils={
+  b64:t=>utf8([...atob(t.trim())].map(c=>c.charCodeAt(0))),
+  rot:t=>decale(t,13),
+  cesar:t=>Array.from({length:25},(_,i)=>(i+1)+' : '+decale(t,i+1)).join('\n'),
+  hex:t=>{const h=t.replace(/\s/g,'');if(!h||h.length%2||/[^0-9a-f]/i.test(h))throw 0;return utf8(h.match(/../g).map(x=>parseInt(x,16)))}
+};
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{
+  $('out1').classList.remove('neuf');void $('out1').offsetWidth;$('out1').classList.add('neuf');
+  try{$('out1').textContent=outils[b.dataset.m]($('code').value)}
+  catch{$('out1').textContent='Ce texte n’est pas au bon format pour ce décodage.'}
+});
+function juger(m){
+  const r=[];
+  if(m.length<12)r.push('Trop court : vise au moins 12 caractères.');
+  if(/(19|20)\d\d/.test(m))r.push('Contient une année, facile à deviner.');
+  if(/^[A-Za-zÀ-ÿ]+\d+\W?$/.test(m))r.push('Forme « mot puis chiffres », très courante.');
+  if(/password|azerty|qwerty|motdepasse|1234|admin/i.test(m))r.push('Contient un mot ou une suite très répandus.');
+  if(/(.)\1\1/.test(m))r.push('Répète le même caractère.');
+  return r;
+}
+$('mdp').oninput=e=>{
+  const m=e.target.value,r=juger(m);
+  $('out2').textContent=!m?'':r.length?'Faible\n- '+r.join('\n- '):'Aucune faiblesse simple repérée. Cela ne garantit pas qu’il soit sûr.';
+};
+function loupe(t){
+  const s=t.trim().replaceAll('[.]','.').replace(/^hxxp/i,'http');
+  const u=new URL(/^[a-z]+:\/\//i.test(s)?s:'http://'+s);
+  const l=['Vrai domaine : '+u.hostname];
+  if(u.username)l.push('Alerte : le texte avant « @ » n’est pas le site visité.');
+  if(u.hostname.includes('xn--'))l.push('Alerte : caractères qui peuvent imiter d’autres lettres.');
+  if(/^\d+(\.\d+){3}$/.test(u.hostname))l.push('Alerte : adresse IP au lieu d’un nom.');
+  if(/login|secure|verif|compte|banque/i.test(u.hostname))l.push('Méfiance : le nom cherche à rassurer.');
+  l.push('Chemin : '+u.pathname);
+  u.searchParams.forEach((v,k)=>l.push('Paramètre '+k+' = '+v));
+  return l.join('\n');
+}
+$('lien').oninput=e=>{
+  try{$('out3').textContent=e.target.value.trim()?loupe(e.target.value):''}
+  catch{$('out3').textContent='Adresse incomplète ou invalide.'}
+};
+</script></body></html>
