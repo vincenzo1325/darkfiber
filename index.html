@@ -700,7 +700,7 @@ function renderForumImages(){
       
       if(url.startsWith(prefix)){
         const img=document.createElement('img');
-        img.src=url;
+        db.storage.from('forum-images').createSignedUrl(url.slice(prefix.length),3600).then(({data})=>{if(data)img.src=data.signedUrl});
         img.alt='Photo partagée sur DarkFiber';
         img.loading='lazy';
         img.style.cssText='display:block;max-width:100%;height:auto;margin:8px 0;border-radius:8px;';
