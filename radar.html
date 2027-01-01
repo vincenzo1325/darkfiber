@@ -56,7 +56,7 @@ th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #e3ecf5}
 <script>
 function analyse(text){
   const ips=new Map();
-  for(const line of text.split('\n')){
+  for(const line of text.replaceAll('[.]','.').split('\n')){
     const ip=line.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/),code=line.match(/\s(\d{3})\s*$/);
     if(!ip||!code||!/login/i.test(line))continue;
     const r=ips.get(ip[0])||{ip:ip[0],fails:0,intrusion:false};
