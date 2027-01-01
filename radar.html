@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Radar de logs, DarkFiber</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:.95rem/1.55 system-ui,sans-serif;color:#0d1b2e;background:#f3f7fb}
+header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:16px 24px;background:#fff;border-bottom:3px solid #0a67d8}
+h1{font-size:1.15rem;margin:0}header span{color:#566981}
+main{max-width:1100px;margin:auto;padding:20px 16px}
+.panel{background:#fff;border:1px solid #d5e1ee;border-radius:10px;padding:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpis b{display:block;font-size:1.9rem;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;margin-bottom:16px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+textarea{width:100%;height:220px;padding:12px;border:1px solid #c3d3e4;border-radius:8px;font:.8rem/1.7 ui-monospace,Menlo,monospace;white-space:pre}
+button,.file{display:inline-block;font:inherit;font-weight:600;color:#fff;background:#0a67d8;border:1px solid #0a67d8;border-radius:8px;padding:8px 16px;cursor:pointer;margin:8px 6px 0 0}
+.alt{background:#fff;color:#0755b8}
+:focus-visible,.file:focus-within{outline:3px solid #5fd0ff;outline-offset:2px}
+.file input{position:absolute;opacity:0;width:1px}
+.holo{background:radial-gradient(circle,#fff 30%,#e4eef8);display:flex;align-items:center}
+#radar{width:100%;font:300 7px system-ui,sans-serif;letter-spacing:.6px}
+#radar .r{fill:none;stroke:#7fa9d6;stroke-width:.5;transform-origin:100px 100px;animation:spin linear infinite}
+#radar .core{transform-origin:100px 100px;animation:breathe 4s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes breathe{50%{transform:scale(1.07)}}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #e3ecf5}
+.tag{padding:2px 9px;border-radius:5px;font-weight:600;background:#e6f0fb;color:#0755b8}
+.tag.haut{background:#fdf0e0;color:#8a4700}.tag.critique{background:#fde7e9;color:#a81f2d}
+@media(prefers-reduced-motion:reduce){#radar *{animation:none!important}}
+</style></head><body><header><h1>Radar de logs</h1><span>DarkFiber, analyse locale : aucune donnée n’est envoyée</span></header>
+<main>
+<div class="kpis">
+<div class="panel">Adresses IP<b id="k1">0</b></div>
+<div class="panel">Échecs de connexion<b id="k2">0</b></div>
+<div class="panel">IP suspectes<b id="k3">0</b></div>
+<div class="panel">Alertes critiques<b id="k4">0</b></div>
+</div>
+<div class="grid">
+<div class="panel"><label for="log">Journal de connexions</label>
+<textarea id="log" spellcheck="false">02:14:01 203.0.113.7  POST /login user=admin  401
+02:14:02 203.0.113.7  POST /login user=admin  401
+02:14:03 203.0.113.7  POST /login user=admin  401
+02:14:09 198.51.100.4 POST /login user=marie  200
+02:14:15 203.0.113.7  POST /login user=admin  401
+02:14:16 203.0.113.7  POST /login user=admin  200
+02:14:20 192.0.2.55   POST /login user=paul   401</textarea>
+<button id="go">Analyser le journal</button><label class="file alt">Importer un fichier<input type="file" id="file" accept=".log,.txt"></label><button id="exp" class="alt">Exporter le rapport</button>
+<p id="sum" role="status"></p></div>
+<div class="panel holo"><svg id="radar" viewBox="0 0 200 200" aria-hidden="true"></svg></div>
+</div>
+<div class="panel scroll"><table><thead><tr><th>Adresse IP</th><th>Échecs</th><th>Niveau</th><th>Action conseillée</th></tr></thead><tbody id="list"></tbody></table></div>
+</main>
+<script>
+function analyse(text){
+  const ips=new Map();
+  for(const line of text.split('\n')){
+    const ip=line.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/),code=line.match(/\s(\d{3})\s*$/);
+    if(!ip||!code||!/login/i.test(line))continue;
+    const r=ips.get(ip[0])||{ip:ip[0],fails:0,intrusion:false};
+    if(code[1]==='401'||code[1]==='403')r.fails++;
+    else if(code[1][0]==='2'&&r.fails>=3)r.intrusion=true;
+    ips.set(ip[0],r);
+  }
+  return [...ips.values()].map(r=>({...r,level:r.intrusion?'critique':r.fails>=3?'haut':'ok'}))
+    .sort((a,b)=>b.intrusion-a.intrusion||b.fails-a.fails);
+}
+const TXT={critique:['Critique','Changer le mot de passe du compte visé et bloquer l’IP'],haut:['Suspect','Surveiller et limiter les tentatives'],ok:['Normal','Aucune']};
+const $=id=>document.getElementById(id);
+let res=[];
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+function svg(tag,attrs,text){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text)e.textContent=text;return e}
+function hud(){
+  const box=$('radar'),color={critique:'#d6293e',haut:'#c76a10',ok:'#2f8fe8'};box.replaceChildren();
+  const bad=res.some(r=>r.intrusion),main=bad?color.critique:color.ok;
+  const g=svg('radialGradient',{id:'g',cx:'40%',cy:'35%'});
+  [['0','#fff'],['.55',bad?'#ff9aa6':'#9fd4ff'],['1',main]].forEach(([o,c])=>g.append(svg('stop',{offset:o,'stop-color':c})));
+  box.append(g);
+  [[94,'1 5',90],[80,'150 40',50],[52,'90 25 4 25',30],[40,'1 3',60]].forEach(([r,dash,t],i)=>box.append(svg('circle',{class:'r',cx:100,cy:100,r,'stroke-dasharray':dash,style:'animation-duration:'+t+'s'+(i%2?';animation-direction:reverse':'')})));
+  const shown=res.slice(0,8);
+  shown.forEach((r,i)=>{
+    const a=i*2*Math.PI/shown.length-Math.PI/2,x=100+66*Math.cos(a),y=100+66*Math.sin(a),c=color[r.level];
+    box.append(svg('line',{x1:100+32*Math.cos(a),y1:100+32*Math.sin(a),x2:x,y2:y,stroke:c,'stroke-width':.6}),
+      svg('circle',{cx:x,cy:y,r:6,fill:'none',stroke:c,'stroke-width':.6}),
+      svg('circle',{cx:x,cy:y,r:2.5,fill:c}),
+      svg('text',{x,y:y+15,fill:'#0d1b2e','text-anchor':'middle'},r.ip));
+  });
+  box.append(svg('circle',{class:'core',cx:100,cy:100,r:26,fill:'url(#g)'}),
+    svg('text',{x:100,y:103,fill:'#04132b','text-anchor':'middle'},bad?'ALERTE':'STABLE'));
+}
+function show(){
+  res=analyse($('log').value);
+  $('list').replaceChildren();hud();
+  res.forEach((r,i)=>{
+    const tr=el('tr'),td=el('td');td.append(el('span',TXT[r.level][0],'tag '+r.level));
+    tr.append(el('td',r.ip),el('td',r.fails),td,el('td',TXT[r.level][1]));$('list').append(tr);
+  });
+  $('k1').textContent=res.length;$('k2').textContent=res.reduce((n,r)=>n+r.fails,0);
+  $('k3').textContent=res.filter(r=>r.level==='haut').length;$('k4').textContent=res.filter(r=>r.intrusion).length;
+  $('sum').textContent=res.length?'Analyse terminée.':'Aucune connexion trouvée. Chaque ligne doit contenir une IP, « login » et un code comme 401.';
+}
+$('go').onclick=show;
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  if(f.size>2e6){$('sum').textContent='Fichier trop grand : 2 Mo maximum.';return}
+  $('log').value=await f.text();e.target.value='';show();
+};
+$('exp').onclick=()=>{
+  show();
+  const csv=['ip;echecs;niveau;action',...res.map(r=>[r.ip,r.fails,...TXT[r.level]].join(';'))].join('\n');
+  const a=el('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='rapport-radar.csv';a.click();URL.revokeObjectURL(a.href);
+};
+show();
+</script></body></html>
